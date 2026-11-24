@@ -1,0 +1,7 @@
+# Copiar a mando.conf solo si hace falta (sudo mando.sh probar dice qué poner)
+# Receptor (vid:pid). Vacío = cualquier USB que tenga la tecla
+MANDO_USB=
+# Teclas que hacen de «Ok Google»: 582 voz, 583 asistente, 217 buscar
+MANDO_TECLAS=582,583,217
+# Micrófono de PulseAudio. Vacío = el del propio mando
+MANDO_MICRO=

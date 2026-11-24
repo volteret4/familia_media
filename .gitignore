@@ -1,0 +1,7 @@
+.env
+matter/data/
+mando/mando.conf
+mando/whisper/data/
+mando/whisper/.env
+__pycache__/
+*/.env

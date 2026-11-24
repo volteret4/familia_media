@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+#
+# deploy.sh: prepara Kodi en doctrina. Lánzalo en una terminal normal: pide la contraseña de sudo de doctrina.
+# Uso:  ./deploy.sh [--forzar]    (--forzar: aunque haya algo reproduciéndose)
+# Desde otro equipo entra por Tailscale; si se lanza en la propia doctrina, instala directamente.
+#
+set -euo pipefail
+DIR="$(cd "$(dirname "$0")" && pwd)"
+HOST="${FAMILIA_HOST:-familia@100.78.177.97}"
+SUBSONIC_TAG=v3.0.2
+ES=11.0.110
+[[ -f "$DIR/.env" ]] || { echo "Falta $DIR/.env (copia .env.example)"; exit 1; }
+
+TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+mkdir -p "$TMP/b/addons" "$TMP/sub"
+cp "$DIR"/instalar/{instalar.sh,configurar.py} "$DIR/.env" "$TMP/b/"
+
+curl -sfL -m60 "https://api.github.com/repos/warwickh/plugin.audio.subsonic/tarball/$SUBSONIC_TAG" | tar xz -C "$TMP/sub"
+A="$TMP/b/addons"
+mv "$TMP"/sub/* "$A/plugin.audio.subsonic"
+# Copia para la cuenta «mix»: otro id para que tenga ajustes propios (igual que en pollo_media)
+cp -r "$A/plugin.audio.subsonic" "$A/plugin.audio.subsonic.mix"
+sed -i 's/id="plugin.audio.subsonic" name="Subsonic"/id="plugin.audio.subsonic.mix" name="Subsonic (mix)"/' "$A/plugin.audio.subsonic.mix/addon.xml"
+sed -i 's/xbmcaddon.Addon("plugin.audio.subsonic")/xbmcaddon.Addon()/' "$A"/plugin.audio.subsonic.mix/{main,service}.py
+curl -sfL -m60 -o "$TMP/es.zip" "https://mirrors.kodi.tv/addons/omega/resource.language.es_es/resource.language.es_es-$ES.zip"
+python3 -I -m zipfile -e "$TMP/es.zip" "$A"
+cp -r "$DIR/kodi/script.familia.voz" "$A/"
+rm -rf "$A"/*/.git* "$A"/*/__pycache__
+
+if [[ "$(cat /etc/hostname 2>/dev/null)" == doctrina ]]; then
+    chmod 700 "$TMP/b"; chmod 600 "$TMP/b/.env"
+    sudo bash "$TMP/b/instalar.sh" ${1:+"$1"}
+    exit
+fi
+
+ssh "$HOST" 'rm -rf ~/.cache/familia_media && mkdir -p -m 700 ~/.cache/familia_media'
+tar -C "$TMP/b" -cz . | ssh "$HOST" 'tar -xz -C ~/.cache/familia_media && chmod 600 ~/.cache/familia_media/.env'
+estado=0
+ssh -t "$HOST" "sudo bash ~/.cache/familia_media/instalar.sh ${1:-}" || estado=$?
+ssh "$HOST" 'rm -rf ~/.cache/familia_media'
+exit $estado

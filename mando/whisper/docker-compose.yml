@@ -1,0 +1,27 @@
+# Reconocedor de voz local. Solo lo oye este equipo (127.0.0.1) y no guarda el sonido.
+# La primera vez baja el modelo a ./data; después no necesita internet.
+services:
+  familia-whisper:
+    image: rhasspy/wyoming-whisper@sha256:ac3fdbdb4d6d7c5899634a63cfe4bac78634d27c7a1b061b2bb5d8f1054853b5  # 3.9.1
+    container_name: familia-whisper
+    restart: unless-stopped
+    labels:
+      com.centurylinklabs.watchtower.enable: "false"
+    ports:
+      - 127.0.0.1:10300:10300
+    mem_limit: 2g
+    command:
+      - --model
+      - ${MODELO:-small-int8}  # si tarda mucho: MODELO=base-int8 en .env (más rápido, acierta menos)
+      - --language
+      - es
+      - --beam-size
+      - "2"
+      - --vad-filter
+      - --initial-prompt
+      - >-
+        Pon la Patrulla Canina. Pon la peli Up. Pon la peli Vaiana. El rey león 1994. El rey león 2019. Monstruos S.A.
+        Tod y Toby. Los trotamúsicos. Érase una vez el hombre. Robot salvaje.
+        Cine, series, dibujos, sorpresa, favorito, cenando, cartelera.
+    volumes:
+      - ./data:/data

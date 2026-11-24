@@ -1,0 +1,21 @@
+# Puente Matter: expone scripts de Home Assistant al Nest Hub, sin abrir nada a internet.
+# Versión fija y fuera de watchtower: una actualización sola podría obligar a volver a emparejar.
+services:
+  matter-hub:
+    image: ghcr.io/riddix/home-assistant-matter-hub:2.0.60
+    container_name: matter-hub
+    network_mode: host
+    restart: unless-stopped
+    labels:
+      com.centurylinklabs.watchtower.enable: "false"
+    environment:
+      HAMH_HOME_ASSISTANT_URL: http://127.0.0.1:8123/
+      HAMH_HOME_ASSISTANT_ACCESS_TOKEN: ${HASS_TOKEN:?falta HASS_TOKEN en .env}
+      HAMH_HTTP_AUTH_USERNAME: familia
+      HAMH_HTTP_AUTH_PASSWORD: ${MATTER_PASS:?falta MATTER_PASS en .env}
+      HAMH_HTTP_PORT: "8482"
+      HAMH_MDNS_NETWORK_INTERFACE: enp1s0  # si no, se anuncia también por las redes de Docker
+      HAMH_LOG_LEVEL: info
+      TZ: Europe/Madrid
+    volumes:
+      - ./data:/data

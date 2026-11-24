@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- G10S: el botón rojo para lo que suena; ni él ni «atrás» mantenido abren el menú de apagado. -->
+<keymap>
+  <global>
+    <keyboard>
+      <power>Stop</power>
+      <sleep>Stop</sleep>
+    </keyboard>
+  </global>
+  <Home>
+    <keyboard>
+      <backspace mod="longpress">noop</backspace>
+    </keyboard>
+  </Home>
+</keymap>

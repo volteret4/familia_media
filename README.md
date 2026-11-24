@@ -1,0 +1,64 @@
+# familia_media
+
+Kodi en `doctrina` (Beelink N150, Arch) para la tele TCL. doctrina sigue con sus contenedores; Kodi arranca solo, sin contraseña.
+
+| Perfil | Entra | Ve |
+|---|---|---|
+| Familia | Solo, al arrancar | `/mnt/NFS/Enanos/{pelis,series}`, Navidrome y Navidrome (mix). Ajustes, archivos y addons piden el PIN |
+| Adultos | Favoritos → «Adultos (PIN)» | Lo anterior más `/mnt/NFS/{pelis,series}` |
+
+Para volver: Favoritos → «Volver a Familia», o reiniciar. Navidrome va siempre por Tailscale a pepecono. El PIN evita accidentes; no es seguridad fuerte (quien tenga la contraseña de la web de Kodi o acceso al disco se lo salta).
+
+## Desplegar
+
+1. Rellena `PIN_ADULTOS` y `KODI_PASS` en `.env` (las de Navidrome salen de `pollo_media/.env`).
+2. En una terminal normal, porque pide la contraseña de sudo de doctrina:
+
+```bash
+~/gits/pollo/familia_media/deploy.sh
+```
+
+3. En Home Assistant y en Kore, pon el usuario y la contraseña nuevos de la web de Kodi.
+
+Se puede repetir. Antes de tocar nada guarda `~/kodi-antes-FECHA.tar.gz` en doctrina y, si algo falla, vuelve a arrancar SDDM.
+
+## Volver atrás
+
+En doctrina, cambiando FECHA:
+
+```bash
+sudo systemctl stop sddm && mv ~/.kodi ~/.kodi.malo && tar -xzf ~/kodi-antes-FECHA.tar.gz -C ~ && sudo systemctl start sddm
+```
+
+La línea `Relogin=true` de `/etc/sddm.conf.d/autologin.conf` es lo único que cambia fuera de `~/.kodi`.
+
+## Pendiente
+
+- Mando de la TCL por HDMI-CEC (adaptador USB-CEC; Kodi necesitará acceso a su puerto serie, grupo `uucp`).
+- NFC: `sobrinos` ya guarda rutas. Asociar las tarjetas contra el Kodi de doctrina (`100.78.177.97:8080`), con el perfil que tenga ese contenido.
+
+## Matter (voz con el Nest Hub)
+
+Copia `matter/` a `~/contenedores/matter` en doctrina, rellena su `.env` y arranca:
+
+```bash
+cd ~/contenedores/matter && chmod 600 .env && docker compose up -d
+```
+
+En `http://192.168.1.37:8482` (usuario `familia`) crea un puente que incluya solo el patrón `script.google_*` y escanea su QR desde la app Google Home, en la wifi de esa casa y con la cuenta dueña del Nest Hub.
+
+## Voz
+
+«Ok Google, enciende…» + cine, series, favorito (guarda lo que se ve), cenando (sigue lo guardado), dibujos, sorpresa, música, cartelera o un título de Enanos. Cine, series y cenando necesitan Adultos y piden el PIN si está Familia; el perfil no vuelve solo. Aparte de cenando, por voz nunca se reproduce nada de fuera de Enanos.
+
+- `kodi/script.familia.voz`: addon que ejecuta las órdenes (lo instala `deploy.sh`). Si llegan varias a la vez («enciende todo») no hace ninguna.
+- `voz/generar.py`: genera los scripts de HA. Los nombres que se dicen se cambian en `voz/nombres.json`.
+- `voz/instalar_voz.sh`: en doctrina, como `familia`. Los carga en HA y deja un repaso cada hora: añade los títulos nuevos y borra de HA los que ya no están (solo títulos, y solo con el disco conectado). Antes hay que borrar en HA el script de prueba «Up».
+
+## Mando G10S
+
+`mando/mando.sh` (en doctrina, con sudo): regla udev para que ningún mando USB apague ni suspenda el equipo, y teclas de Kodi (botón rojo = parar). `mando.sh probar` enseña qué manda cada tecla.
+
+## Botón de voz sin Google
+
+`sudo mando/mando.sh voz` (en doctrina) instala `familia-whisper` (reconocedor local, `127.0.0.1:10300`) y el servicio `familia-voz-mando`. Botón → micrófono del mando → Whisper → `script.google_*` de HA: los mismos nombres que con el Nest Hub, leídos de HA en cada orden, sin «Ok Google, enciende». Usa el `HASS_TOKEN` de `~/contenedores/matter/.env`. No guarda el sonido. Ante la duda no pone nada. `sudo mando/mando.sh sin-voz` lo quita; ajustes en `mando/mando.conf.example`.

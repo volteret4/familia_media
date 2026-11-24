@@ -1,0 +1,13 @@
+# Script de prueba. En HA: Ajustes → Automatizaciones → Scripts → Crear → Editar en YAML.
+# Guárdalo como «Google Up» (así queda script.google_up) y DESPUÉS cambia el nombre a «Up»,
+# que es lo que se dirá en voz alta. Cambia entity_id si Kodi tiene otro al volver a añadirlo.
+alias: Google Up
+sequence:
+  - action: kodi.call_method
+    target:
+      entity_id: media_player.192_168_1_37
+    data:
+      method: Player.Open
+      item:
+        file: "/mnt/NFS/Enanos/pelis/Up (2009) [Angulo Castellano][BDRip 1080p AVC ES DTS 5.1][HDO].mkv"
+mode: single

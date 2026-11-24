@@ -1,0 +1,19 @@
+[Unit]
+Description=Botón de voz del mando (familia_media)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+User=familia
+# Leer el botón sin meter a familia en el grupo input
+SupplementaryGroups=input
+EnvironmentFile=/home/familia/contenedores/matter/.env
+EnvironmentFile=-/home/familia/familia_media/mando/mando.conf
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /home/familia/familia_media/mando/mando_voz.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

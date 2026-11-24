@@ -1,0 +1,9 @@
+# Sustituye a la regla de systemd del mismo nombre (familia_media): lo que cuelga de un USB (mandos,
+# teclados) no apaga ni suspende doctrina. El botón de la caja sigue funcionando.
+ACTION=="remove", GOTO="power_switch_end"
+SUBSYSTEMS=="usb", GOTO="power_switch_end"
+
+SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_SWITCH}=="1", TAG+="power-switch"
+SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_KEY}=="1", TAG+="power-switch"
+
+LABEL="power_switch_end"
