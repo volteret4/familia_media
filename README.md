@@ -5,7 +5,7 @@ Kodi en `doctrina` (Beelink N150, Arch) para la tele TCL. doctrina sigue con sus
 | Perfil | Entra | Ve |
 |---|---|---|
 | Familia | Solo, al arrancar | `/mnt/NFS/Enanos/{pelis,series}`, Navidrome y Navidrome (mix). Ajustes, archivos y addons piden el PIN |
-| Adultos | Favoritos → «Adultos (PIN)» | Lo anterior más `/mnt/NFS/{pelis,series}` |
+| Adultos | Favoritos → «Adultos (PIN)» | Lo anterior más `/mnt/NFS/{pelis,series,documentales}` |
 
 Para volver: Favoritos → «Volver a Familia», o reiniciar. Navidrome va siempre por Tailscale a pepecono. El PIN evita accidentes; no es seguridad fuerte (quien tenga la contraseña de la web de Kodi o acceso al disco se lo salta).
 

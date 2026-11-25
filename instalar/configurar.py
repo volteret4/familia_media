@@ -2,7 +2,7 @@
 """configurar.py <carpeta .kodi> <fichero .env>: deja Kodi con los perfiles Adultos (PIN) y Familia.
 
 Corre con Kodi PARADO y se puede repetir. No imprime credenciales.
-  Adultos  perfil maestro: pelis, series, enanos y los dos Navidrome.
+  Adultos  perfil maestro: pelis, series, documentales, enanos y los dos Navidrome.
   Familia  entra solo al arrancar: solo Enanos y los dos Navidrome, con los ajustes bloqueados.
 """
 import hashlib
@@ -23,7 +23,8 @@ OPCIONES = {
     SERIES: '<settings version="2"><setting id="languageDetails">es-ES</setting><setting id="tmdbcertcountry">es</setting></settings>',
 }
 ENANOS = [("Enanos: películas", f"{MEDIA}/Enanos/pelis/", PELIS), ("Enanos: series", f"{MEDIA}/Enanos/series/", SERIES)]
-ADULTOS = [("Películas", f"{MEDIA}/pelis/", PELIS), ("Series", f"{MEDIA}/series/", SERIES)]
+ADULTOS = [("Películas", f"{MEDIA}/pelis/", PELIS), ("Series", f"{MEDIA}/series/", SERIES),
+           ("Documentales", f"{MEDIA}/documentales/", PELIS)]  # Kodi solo admite un tipo por carpeta
 
 
 def escribir(ruta, texto, privado=False):
@@ -184,8 +185,9 @@ def favoritos(base, adultos):
     enanos = f"{MEDIA}/Enanos/"
     menu = []
     if adultos:
-        menu += [lista_inteligente(base, "pelis", "Películas", PELIS, "doesnotcontain", enanos),
-                 lista_inteligente(base, "series", "Series", SERIES, "doesnotcontain", enanos)]
+        menu += [lista_inteligente(base, "pelis", "Películas", PELIS, "startswith", f"{MEDIA}/pelis/"),
+                 lista_inteligente(base, "series", "Series", SERIES, "doesnotcontain", enanos),
+                 lista_inteligente(base, "documentales", "Documentales", PELIS, "startswith", f"{MEDIA}/documentales/")]
     menu += [lista_inteligente(base, "enanos_pelis", "Enanos: películas", PELIS, "contains", enanos),
              lista_inteligente(base, "enanos_series", "Enanos: series", SERIES, "contains", enanos),
              ("Música", "ActivateWindow(Music,plugin://plugin.audio.subsonic/,return)"),
