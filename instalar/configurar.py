@@ -4,8 +4,10 @@
 Corre con Kodi PARADO y se puede repetir. No imprime credenciales.
   Adultos  perfil maestro: pelis, series, documentales, enanos y los dos Navidrome.
   Familia  entra solo al arrancar: solo Enanos y los dos Navidrome, con los ajustes bloqueados.
+  Los dos  «Pedir una peli» (plugin.video.peticiones), con la configuración en el perfil maestro.
 """
 import hashlib
+import json
 import os
 import sqlite3
 import sys
@@ -15,7 +17,8 @@ from xml.sax.saxutils import escape, quoteattr
 
 MEDIA = "/mnt/NFS"
 DB, DB_ADDONS = "MyVideos131.db", "Addons33.db"  # Kodi 21
-ADDONS = ["plugin.audio.subsonic", "plugin.audio.subsonic.mix", "resource.language.es_es", "script.familia.voz"]
+ADDONS = ["plugin.audio.subsonic", "plugin.audio.subsonic.mix", "resource.language.es_es", "script.familia.voz",
+          "plugin.video.peticiones"]
 PELIS, SERIES = "movies", "tvshows"
 SCRAPER = {PELIS: "metadata.themoviedb.org.python", SERIES: "metadata.tvshows.themoviedb.org.python"}
 OPCIONES = {
@@ -169,6 +172,17 @@ def navidrome(base, env):
         escribir(base / "addon_data" / addon / "settings.xml", f'<settings version="2">\n{filas}</settings>\n', privado=True)
 
 
+def peticiones(maestro, env):
+    """Solo en el perfil maestro: el addon la lee desde ahí también en Familia."""
+    claves = ("TMDB_API_KEY", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID")
+    if not all(env.get(k) for k in claves):
+        print("aviso: sin " + ", ".join(k for k in claves if not env.get(k)) + " en .env, «Pedir una peli» no funcionará")
+        return
+    config = {"tmdb": env["TMDB_API_KEY"], "telegram_token": env["TELEGRAM_BOT_TOKEN"],
+              "telegram_chat": env["TELEGRAM_CHAT_ID"], "equipo": "doctrina"}
+    escribir(maestro / "addon_data/plugin.video.peticiones/config.json", json.dumps(config), privado=True)
+
+
 def lista_inteligente(base, nombre, titulo, tipo, regla, camino):
     escribir(base / "playlists/video" / f"{nombre}.xsp", f"""<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
 <smartplaylist type="{tipo}">
@@ -190,6 +204,7 @@ def favoritos(base, adultos):
                  lista_inteligente(base, "documentales", "Documentales", PELIS, "startswith", f"{MEDIA}/documentales/")]
     menu += [lista_inteligente(base, "enanos_pelis", "Enanos: películas", PELIS, "contains", enanos),
              lista_inteligente(base, "enanos_series", "Enanos: series", SERIES, "contains", enanos),
+             ("Pedir una peli", "ActivateWindow(Videos,plugin://plugin.video.peticiones/,return)"),
              ("Música", "ActivateWindow(Music,plugin://plugin.audio.subsonic/,return)"),
              ("Música (mix)", "ActivateWindow(Music,plugin://plugin.audio.subsonic.mix/,return)"),
              ("Volver a Familia", "LoadProfile(Familia)") if adultos else ("Adultos (PIN)", "LoadProfile(Adultos,prompt)")]
@@ -213,6 +228,7 @@ def main():
         ajustes(base, env)
         navidrome(base, env)
         favoritos(base, adultos)
+    peticiones(maestro, env)
     print("perfiles Adultos (con PIN) y Familia configurados")
 
 

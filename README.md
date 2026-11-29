@@ -9,6 +9,12 @@ Kodi en `doctrina` (Beelink N150, Arch) para la tele TCL. doctrina sigue con sus
 
 Para volver: Favoritos → «Volver a Familia», o reiniciar. Navidrome va siempre por Tailscale a pepecono. El PIN evita accidentes; no es seguridad fuerte (quien tenga la contraseña de la web de Kodi o acceso al disco se lo salta).
 
+## Pedir una peli
+
+Favorito «Pedir una peli» en los dos perfiles (`kodi/plugin.video.peticiones`). Enseña el catálogo de TMDB y marca lo que ya está en Kodi («La tenemos», y se puede poner) y lo ya pedido. Al pedir llega un Telegram con el título, el perfil y los enlaces de TMDB e IMDb, por el mismo bot del orquestador de Tdarr (solo envía; no escucha). En Familia solo salen pelis de animación o familiares (calificación US hasta PG) y solo ve sus peticiones. Las peticiones quedan en `addon_data/plugin.video.peticiones/pedidas.json` del perfil maestro.
+
+Necesita `TMDB_API_KEY`, `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID` en `.env`; sin ellas el deploy avisa y el addon no funciona. La Pi (pollo_media) instala el mismo addon desde este repo, con sus propias claves, y lo enseña como widget en «Pelis».
+
 ## Desplegar
 
 1. Rellena `PIN_ADULTOS` y `KODI_PASS` en `.env` (las de Navidrome salen de `pollo_media/.env`).

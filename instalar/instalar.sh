@@ -33,7 +33,7 @@ runuser -u "$USUARIO" -- tar -C "$CASA" -czf "$COPIA" .kodi
 chmod 600 "$COPIA"
 
 log "Addons"
-for a in plugin.audio.subsonic plugin.audio.subsonic.mix resource.language.es_es script.familia.voz; do
+for a in plugin.audio.subsonic plugin.audio.subsonic.mix resource.language.es_es script.familia.voz plugin.video.peticiones; do
     rm -rf "${KODI:?}/addons/$a"
     cp -r "$DIR/addons/$a" "$KODI/addons/$a"
     chown -R "$USUARIO:$USUARIO" "$KODI/addons/$a"

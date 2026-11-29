@@ -24,7 +24,7 @@ sed -i 's/id="plugin.audio.subsonic" name="Subsonic"/id="plugin.audio.subsonic.m
 sed -i 's/xbmcaddon.Addon("plugin.audio.subsonic")/xbmcaddon.Addon()/' "$A"/plugin.audio.subsonic.mix/{main,service}.py
 curl -sfL -m60 -o "$TMP/es.zip" "https://mirrors.kodi.tv/addons/omega/resource.language.es_es/resource.language.es_es-$ES.zip"
 python3 -I -m zipfile -e "$TMP/es.zip" "$A"
-cp -r "$DIR/kodi/script.familia.voz" "$A/"
+cp -r "$DIR/kodi/script.familia.voz" "$DIR/kodi/plugin.video.peticiones" "$A/"
 rm -rf "$A"/*/.git* "$A"/*/__pycache__
 
 if [[ "$(cat /etc/hostname 2>/dev/null)" == doctrina ]]; then
