@@ -4,7 +4,7 @@
 Corre con Kodi PARADO y se puede repetir. No imprime credenciales.
   Adultos  perfil maestro: pelis, series, documentales, enanos y los dos Navidrome.
   Familia  entra solo al arrancar: solo Enanos y los dos Navidrome, con los ajustes bloqueados.
-  Los dos  «Pedir una peli» (plugin.video.peticiones), con la configuración en el perfil maestro.
+  Los dos  «Pedir pelis y series» (plugin.video.peticiones), con la configuración en el perfil maestro.
 """
 import hashlib
 import json
@@ -176,7 +176,7 @@ def peticiones(maestro, env):
     """Solo en el perfil maestro: el addon la lee desde ahí también en Familia."""
     claves = ("TMDB_API_KEY", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID")
     if not all(env.get(k) for k in claves):
-        print("aviso: sin " + ", ".join(k for k in claves if not env.get(k)) + " en .env, «Pedir una peli» no funcionará")
+        print("aviso: sin " + ", ".join(k for k in claves if not env.get(k)) + " en .env, «Pedir pelis y series» no funcionará")
         return
     config = {"tmdb": env["TMDB_API_KEY"], "telegram_token": env["TELEGRAM_BOT_TOKEN"],
               "telegram_chat": env["TELEGRAM_CHAT_ID"], "equipo": "doctrina"}
@@ -204,7 +204,7 @@ def favoritos(base, adultos):
                  lista_inteligente(base, "documentales", "Documentales", PELIS, "startswith", f"{MEDIA}/documentales/")]
     menu += [lista_inteligente(base, "enanos_pelis", "Enanos: películas", PELIS, "contains", enanos),
              lista_inteligente(base, "enanos_series", "Enanos: series", SERIES, "contains", enanos),
-             ("Pedir una peli", "ActivateWindow(Videos,plugin://plugin.video.peticiones/,return)"),
+             ("Pedir pelis y series", "ActivateWindow(Videos,plugin://plugin.video.peticiones/,return)"),
              ("Música", "ActivateWindow(Music,plugin://plugin.audio.subsonic/,return)"),
              ("Música (mix)", "ActivateWindow(Music,plugin://plugin.audio.subsonic.mix/,return)"),
              ("Volver a Familia", "LoadProfile(Familia)") if adultos else ("Adultos (PIN)", "LoadProfile(Adultos,prompt)")]
