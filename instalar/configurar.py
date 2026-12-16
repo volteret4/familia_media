@@ -5,20 +5,27 @@ Corre con Kodi PARADO y se puede repetir. No imprime credenciales.
   Adultos  perfil maestro: pelis, series, documentales, enanos y los dos Navidrome.
   Familia  entra solo al arrancar: solo Enanos y los dos Navidrome, con los ajustes bloqueados.
   Los dos  «Pedir pelis y series» (plugin.video.peticiones), con la configuración en el perfil maestro.
+  Los dos  tema Arctic Zephyr Mod (el de pollo_media) con un menú propio: una entrada por cosa y un solo
+           widget en cada una, para que no se pierdan.
 """
 import hashlib
 import json
 import os
+import shutil
 import sqlite3
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from urllib.parse import quote
 from xml.sax.saxutils import escape, quoteattr
 
 MEDIA = "/mnt/NFS"
 DB, DB_ADDONS = "MyVideos131.db", "Addons33.db"  # Kodi 21
 ADDONS = ["plugin.audio.subsonic", "plugin.audio.subsonic.mix", "resource.language.es_es", "script.familia.voz",
-          "plugin.video.peticiones"]
+          "plugin.video.peticiones",
+          "script.module.imdbratings"]  # lo necesita el scraper de pelis; desactivado, la búsqueda de títulos falla
+REPO = Path(__file__).resolve().parent / "repo"  # tema y dependencias, de repo.py
+TEMA = "skin.arctic.zephyr.mod"
 PELIS, SERIES = "movies", "tvshows"
 SCRAPER = {PELIS: "metadata.themoviedb.org.python", SERIES: "metadata.tvshows.themoviedb.org.python"}
 OPCIONES = {
@@ -124,7 +131,7 @@ def biblioteca(base, plantilla, lista):
     c.close()
 
 
-def activar_addons(base, plantilla):
+def activar_addons(base, plantilla, addons):
     """Sin esto Kodi pregunta en pantalla por cada addon copiado a mano y se queda esperando."""
     ruta = base / "Database" / DB_ADDONS
     if not ruta.exists():
@@ -133,7 +140,7 @@ def activar_addons(base, plantilla):
         nueva.close()
         origen.close()
     c = sqlite3.connect(ruta)
-    for addon in ADDONS:
+    for addon in addons:
         if c.execute("UPDATE installed SET enabled=1, disabledReason=0 WHERE addonID=?", (addon,)).rowcount == 0:
             c.execute("INSERT INTO installed (addonID, enabled, installDate, disabledReason) VALUES (?,1,datetime('now'),0)", (addon,))
     c.commit()
@@ -149,6 +156,7 @@ def ajustes(base, env):
         "videoplayer.adjustrefreshrate": "2", "videolibrary.updateonstartup": "true",
         "addons.unknownsources": "true", "addons.updatemode": "1",
         "locale.language": "resource.language.es_es", "locale.country": "España",
+        "lookandfeel.skin": TEMA,
     }
     ruta = base / "guisettings.xml"
     raiz = ET.parse(ruta).getroot() if ruta.exists() else ET.Element("settings", version="2")
@@ -183,13 +191,13 @@ def peticiones(maestro, env):
     escribir(maestro / "addon_data/plugin.video.peticiones/config.json", json.dumps(config), privado=True)
 
 
-def lista_inteligente(base, nombre, titulo, tipo, regla, camino):
+def lista_inteligente(base, nombre, titulo, tipo, regla, camino, orden="sorttitle", sentido="ascending"):
     escribir(base / "playlists/video" / f"{nombre}.xsp", f"""<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
 <smartplaylist type="{tipo}">
     <name>{escape(titulo)}</name>
     <match>all</match>
     <rule field="path" operator="{regla}"><value>{camino}</value></rule>
-    <order direction="ascending">sorttitle</order>
+    <order direction="{sentido}">{orden}</order>
 </smartplaylist>
 """)
     return titulo, f'ActivateWindow(Videos,"special://profile/playlists/video/{nombre}.xsp",return)'
@@ -212,6 +220,74 @@ def favoritos(base, adultos):
     escribir(base / "favourites.xml", f"<favourites>\n{filas}</favourites>\n")
 
 
+def nodo(base, ruta, etiqueta, icono, destino="", orden=1):
+    camino = f"\n\t<path>{escape(destino)}</path>" if destino else ""
+    escribir(base / "library" / f"{ruta}.xml", f"""<?xml version="1.0" encoding="UTF-8"?>
+<node order="{orden}" type="folder">
+\t<label>{escape(etiqueta)}</label>
+\t<icon>{icono}</icon>{camino}
+</node>
+""")
+
+
+def tema(base, adultos):
+    """Menú de inicio de Arctic Zephyr (Skin Shortcuts), como kodi/menu.py de pollo_media pero con un solo widget
+    por entrada. Se rehace en cada despliegue: los cambios hechos desde el tema se pierden."""
+    listas, enanos = "special://profile/playlists/video", f"{MEDIA}/Enanos/"
+    pedir, musica = "plugin://plugin.video.peticiones/", "plugin://plugin.audio.subsonic/"
+    ultimo = musica + "?action=list_albums&page=1&query_args=" + quote('{"ltype": "newest"}', safe="").replace("%20", "+") + "&menu_id=albums_newest"
+    nuevas = lambda nombre, titulo, tipo, regla, camino: lista_inteligente(base, nombre, titulo, tipo, regla, camino, "dateadded", "descending")
+    abrir = lambda nombre: f"ActivateWindow(Videos,{listas}/{nombre}.xsp,return)"
+    lista = lambda nombre: f"{listas}/{nombre}.xsp"
+    # Enanos: una carpeta con Pelis y Series. Con library/video propio Kodi deja de leer el del sistema: se copia entero
+    if not (base / "library/video").is_dir():
+        shutil.copytree("/usr/share/kodi/system/library/video", base / "library/video")
+    nodo(base, "video/enanos/index", "Enanos", "DefaultMovies.png", orden=4)
+    nodo(base, "video/enanos/pelis", "Pelis", "DefaultMovies.png", lista("enanos_pelis"), 1)
+    nodo(base, "video/enanos/series", "Series", "DefaultTVShows.png", lista("enanos_series"), 2)
+
+    # etiqueta, id, icono, acción, widget (título, ruta, ventana, proporción) o None
+    if adultos:
+        nuevas("pelis_nuevas", "Últimas pelis", PELIS, "startswith", f"{MEDIA}/pelis/")
+        nuevas("series_nuevas", "Últimas series", SERIES, "doesnotcontain", enanos)
+        menu = [("Pelis", "pelis", "film.png", abrir("pelis"), ("Últimas pelis", lista("pelis_nuevas"), "videos", "Poster")),
+                ("Series", "series", "tv.png", abrir("series"), ("Últimas series", lista("series_nuevas"), "videos", "Poster")),
+                ("Documentales", "documentales", "world.png", abrir("documentales"),
+                 ("Documentales", lista("documentales"), "videos", "Poster")),
+                ("Enanos", "enanos", "lightbulb.png", "ActivateWindow(Videos,library://video/enanos/,return)",
+                 ("Series de enanos", lista("enanos_series"), "videos", "Poster"))]
+    else:
+        menu = [("Pelis", "pelis", "film.png", abrir("enanos_pelis"), ("Pelis", lista("enanos_pelis"), "videos", "Poster")),
+                ("Series", "series", "tv.png", abrir("enanos_series"), ("Series", lista("enanos_series"), "videos", "Poster"))]
+    menu += [("Buscar", "buscar", "search.png", "RunScript(script.globalsearch)", None),
+             ("Música", "musica", "songs.png", f"ActivateWindow(Music,{musica},return)",
+              ("Navidrome: lo último", ultimo, "music", "Square")),
+             ("Pedir", "pedir", "wand.png", f"ActivateWindow(Videos,{pedir},return)",
+              ("Lo mejor del año", pedir + "?modo=lista&tipo=" + ("peli" if adultos else "enanos") + "&lista=anio", "videos", "Poster"))]
+    menu += [("Familia", "familia", "logout.png", "LoadProfile(Familia)", None),
+             ("10004", "settings", "settings.png", "ActivateWindow(Settings)", None)] if adultos else \
+            [("Adultos", "adultos", "keys.png", "LoadProfile(Adultos,prompt)", None)]
+
+    raiz, propiedades = ET.Element("shortcuts"), []
+    for etiqueta, ident, icono, accion, widget in menu:
+        entrada = ET.SubElement(raiz, "shortcut")
+        for campo, valor in (("label", etiqueta), ("label2", "Common Shortcut"), ("defaultID", ident),
+                             ("icon", f"special://skin/extras/icons/{icono}"), ("action", accion)):
+            ET.SubElement(entrada, campo).text = valor
+        titulo, ruta, ventana, proporcion = widget or ("", "noop", "videos", "Poster")  # sin widget: pelis al azar
+        for clave, valor in (("widgetEnable", "yes"), ("widget", "custom"), ("widgetName", titulo),
+                             ("widgetType", ventana), ("widgetTarget", ventana), ("widgetPath", ruta),
+                             ("widgetaspect", proporcion)):
+            if valor:
+                propiedades.append(["mainmenu", ident, clave, valor])
+    ET.indent(raiz, "    ")
+    carpeta = base / "addon_data/script.skinshortcuts"
+    escribir(carpeta / "mainmenu.DATA.xml", '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(raiz, encoding="unicode") + "\n")
+    escribir(carpeta / f"{TEMA}.properties", json.dumps(propiedades, indent=4))
+    for viejo in carpeta.glob("*.hash"):  # sin sus hashes Skin Shortcuts regenera el menú
+        viejo.unlink()
+
+
 def main():
     kodi, env = Path(sys.argv[1]), leer_env(sys.argv[2])
     os.umask(0o022)
@@ -221,13 +297,16 @@ def main():
             sys.exit(f"No encuentro {nombre}: ¿ha cambiado la versión de Kodi?")
     familia.mkdir(parents=True, exist_ok=True)
     perfiles(kodi, env["PIN_ADULTOS"])
+    instalados = {d.name for d in (kodi / "addons").iterdir()} | {d.name for d in Path("/usr/share/kodi/addons").iterdir()}
+    addons = ADDONS + sorted(d.name for d in REPO.iterdir() if d.name in instalados) if REPO.is_dir() else ADDONS
     for base, lista, adultos in ((maestro, ADULTOS + ENANOS, True), (familia, ENANOS, False)):
         fuentes(base, lista)
         biblioteca(base, maestro / "Database" / DB, lista)
-        activar_addons(base, maestro / "Database" / DB_ADDONS)
+        activar_addons(base, maestro / "Database" / DB_ADDONS, addons)
         ajustes(base, env)
         navidrome(base, env)
         favoritos(base, adultos)
+        tema(base, adultos)
     peticiones(maestro, env)
     print("perfiles Adultos (con PIN) y Familia configurados")
 

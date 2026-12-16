@@ -14,6 +14,8 @@ ES=11.0.110
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/b/addons" "$TMP/sub"
 cp "$DIR"/instalar/{instalar.sh,configurar.py} "$DIR/.env" "$TMP/b/"
+# Tema de pollo_media (Arctic Zephyr Mod) con sus dependencias, del repositorio oficial de Kodi
+python3 -I "$DIR/instalar/repo.py" "$TMP/b/repo" skin.arctic.zephyr.mod
 
 curl -sfL -m60 "https://api.github.com/repos/warwickh/plugin.audio.subsonic/tarball/$SUBSONIC_TAG" | tar xz -C "$TMP/sub"
 A="$TMP/b/addons"
@@ -25,7 +27,7 @@ sed -i 's/xbmcaddon.Addon("plugin.audio.subsonic")/xbmcaddon.Addon()/' "$A"/plug
 curl -sfL -m60 -o "$TMP/es.zip" "https://mirrors.kodi.tv/addons/omega/resource.language.es_es/resource.language.es_es-$ES.zip"
 python3 -I -m zipfile -e "$TMP/es.zip" "$A"
 cp -r "$DIR/kodi/script.familia.voz" "$DIR/kodi/plugin.video.peticiones" "$A/"
-rm -rf "$A"/*/.git* "$A"/*/__pycache__
+rm -rf "$A"/*/.git* "$A"/*/__pycache__ "$TMP"/b/repo/*/__pycache__
 
 if [[ "$(cat /etc/hostname 2>/dev/null)" == doctrina ]]; then
     chmod 700 "$TMP/b"; chmod 600 "$TMP/b/.env"

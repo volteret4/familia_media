@@ -9,6 +9,19 @@ Kodi en `doctrina` (Beelink N150, Arch) para la tele TCL. doctrina sigue con sus
 
 Para volver: Favoritos → «Volver a Familia», o reiniciar. Navidrome va siempre por Tailscale a pepecono. El PIN evita accidentes; no es seguridad fuerte (quien tenga la contraseña de la web de Kodi o acceso al disco se lo salta).
 
+## Tema
+
+El mismo que pollo_media, Arctic Zephyr Mod: `deploy.sh` lo baja del repositorio oficial de Kodi con sus dependencias (`instalar/repo.py`). Cada perfil tiene su menú de inicio, con una entrada por cosa y un solo widget en cada una, para que no se pierdan:
+
+| Perfil | Menú (widget) |
+|---|---|
+| Adultos | Pelis (últimas), Series (últimas), Documentales, Enanos (sus series; dentro, Pelis y Series), Buscar, Música (lo último de Navidrome), Pedir (lo mejor del año), Familia, Ajustes |
+| Familia | Pelis y Series (las de Enanos), Buscar, Música, Pedir (para los enanos), Adultos (pide el PIN) |
+
+El menú se rehace en cada despliegue: los cambios hechos desde el tema se pierden. TMDb Helper y Embuary van sin claves (ni OMDb ni Trakt): no comparten cuenta con la Pi, y por eso no salen las notas de Rotten Tomatoes.
+
+`script.module.imdbratings` queda siempre activado: el scraper de pelis lo necesita y, si está desactivado, cada búsqueda de títulos se corta a medias (pasó: Adultos se quedó sin series).
+
 ## Pedir pelis y series
 
 Favorito «Pedir pelis y series» en los dos perfiles (`kodi/plugin.video.peticiones`), con el catálogo de TMDB. En Adultos hay un panel para Pelis, otro para Series, otro para Documentales y «Para los enanos», que junta los tres. Cada panel tiene Buscar, Mejor valoradas del año, Grandes clásicos, Populares (más En cines y Próximamente en pelis, y En emisión en series) y lo que se ha pedido desde él. Marca lo que ya está en Kodi («En Kodi»: la peli se pone y la serie se abre) y lo ya pedido. Al pedir llega un Telegram con el tipo, el título, el perfil, «Para Enanos» si toca y los enlaces de TMDB e IMDb, por el mismo bot del orquestador de Tdarr (solo envía; no escucha).

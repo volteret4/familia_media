@@ -39,7 +39,16 @@ for a in plugin.audio.subsonic plugin.audio.subsonic.mix resource.language.es_es
     chown -R "$USUARIO:$USUARIO" "$KODI/addons/$a"
 done
 
-log "Perfiles, fuentes, ajustes y Navidrome"
+log "Tema y addons del repositorio de Kodi (solo los que faltan: los demás los actualiza Kodi)"
+for d in "$DIR"/repo/*/; do
+    a=$(basename "$d")
+    [[ -e "$KODI/addons/$a" || -e "/usr/share/kodi/addons/$a" ]] && continue
+    cp -r "$d" "$KODI/addons/$a"
+    chown -R "$USUARIO:$USUARIO" "$KODI/addons/$a"
+    echo "  $a"
+done
+
+log "Perfiles, fuentes, ajustes, Navidrome y menú del tema"
 chown -R "$USUARIO:$USUARIO" "$DIR"
 runuser -u "$USUARIO" -- python3 "$DIR/configurar.py" "$KODI" "$DIR/.env"
 
