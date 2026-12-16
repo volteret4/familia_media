@@ -1,0 +1,5 @@
+# familia_media: el disco de /mnt/NFS (Toshiba, NTFS). Si se desconecta y vuelve, lo remonta en su sitio.
+# UDISKS_IGNORE: que no se monte solo en /run/media (pasaba, y /mnt/NFS se quedaba muerto).
+ACTION=="add", SUBSYSTEM=="block", ENV{ID_FS_UUID}=="4288337E88337011", ENV{UDISKS_IGNORE}="1", TAG+="systemd", ENV{SYSTEMD_WANTS}+="familia-disco-nfs.service"
+# Sin autosuspend en el puente USB del disco
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="0480", ATTR{idProduct}=="0901", TEST=="power/control", ATTR{power/control}="on"

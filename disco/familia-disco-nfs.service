@@ -1,0 +1,7 @@
+[Unit]
+Description=Remonta /mnt/NFS si el disco USB se ha reconectado (familia_media)
+After=local-fs.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/familia-disco-nfs

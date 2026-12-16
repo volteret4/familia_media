@@ -82,6 +82,12 @@ En `http://192.168.1.37:8482` (usuario `familia`) crea un puente que incluya sol
 - `voz/generar.py`: genera los scripts de HA. Los nombres que se dicen se cambian en `voz/nombres.json`.
 - `voz/instalar_voz.sh`: en doctrina, como `familia`. Los carga en HA y deja un repaso cada hora: añade los títulos nuevos y borra de HA los que ya no están (solo títulos, y solo con el disco conectado). Antes hay que borrar en HA el script de prueba «Up».
 
+## Disco de /mnt/NFS
+
+El Toshiba USB (NTFS) se desconecta a veces un segundo y vuelve con otro nombre (`sdb` → `sdc`): `/mnt/NFS` se queda muerto (error de E/S), Kodi deja de reproducir y antes había que reiniciar. `sudo disco/disco.sh` (en doctrina) instala una regla udev y `familia-disco-nfs`: cuando el disco vuelve, desmonta lo muerto, lo monta otra vez en `/mnt/NFS` y reinicia los contenedores que lo usan (Plex, Jellyfin, Airsonic). También impide que se monte solo en `/run/media`. `sudo disco/disco.sh ahora` lo remonta ya. Registro: `journalctl -t familia-disco-nfs`.
+
+La causa de fondo es física: el disco va a 480 Mb/s (USB 2, 500 mA), y a esa potencia un disco de 2,5" se puede quedar corto al arrancar a girar. Hay que enchufarlo en un puerto USB 3 (azul) y, si sigue pasando, cambiar el cable o ponerle un hub con alimentación.
+
 ## Mando G10S
 
 `mando/mando.sh` (en doctrina, con sudo): regla udev para que ningún mando USB apague ni suspenda el equipo, y teclas de Kodi (botón rojo = parar). `mando.sh probar` enseña qué manda cada tecla.

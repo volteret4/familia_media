@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# familia-disco-nfs: lo lanza udev cuando aparece el disco de /mnt/NFS. Si /mnt/NFS está muerto
+# (el disco se desconectó y volvió con otro nombre), lo desmonta y lo vuelve a montar, y reinicia
+# los contenedores que lo usan. Si /mnt/NFS está bien, no hace nada. Se puede lanzar a mano.
+set -uo pipefail
+UUID=4288337E88337011
+P=/mnt/NFS
+DEV=/dev/disk/by-uuid/$UUID
+log() { echo "$*"; logger -t familia-disco-nfs "$*"; }
+
+for _ in $(seq 1 20); do [[ -b $DEV ]] && break; sleep 1; done
+[[ -b $DEV ]] || { log "No aparece $DEV"; exit 1; }
+real=$(readlink -f "$DEV")
+
+# Si alguien (udisks) lo ha montado en otro sitio, fuera
+findmnt -rn -S "$real" -o TARGET | while read -r m; do
+    m=$(printf '%b' "$m")
+    [[ $m == "$P" ]] || { log "Desmonto $m"; umount "$m" || umount -l "$m"; }
+done
+
+if mountpoint -q "$P" && timeout 10 ls "$P" >/dev/null 2>&1 \
+   && [[ $(findmnt -rn -o SOURCE "$P") == "$real" ]]; then
+    exit 0
+fi
+
+log "$P muerto o en otro dispositivo: lo remonto desde $real"
+while mountpoint -q "$P"; do umount -l "$P" || break; done
+systemctl reset-failed mnt-NFS.mount 2>/dev/null
+mount "$P" || { log "No se pudo montar $P"; exit 1; }
+timeout 10 ls "$P" >/dev/null || { log "$P montado pero no se lee"; exit 1; }
+
+# Los contenedores con /mnt/NFS siguen viendo el montaje viejo: reiniciarlos
+for c in $(docker ps -q 2>/dev/null); do
+    if docker inspect -f '{{range .Mounts}}{{.Source}} {{end}}' "$c" | grep -q "^$P\| $P"; then
+        log "Reinicio $(docker inspect -f '{{.Name}}' "$c")"
+        docker restart "$c" >/dev/null
+    fi
+done
+systemctl is-active -q nfs-server && exportfs -ra
+log "$P vuelve a estar montado"
