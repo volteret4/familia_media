@@ -157,6 +157,9 @@ def ajustes(base, env):
         "addons.unknownsources": "true", "addons.updatemode": "1",
         "locale.language": "resource.language.es_es", "locale.country": "España",
         "lookandfeel.skin": TEMA,
+        # subtítulos en castellano (Subdivx, como en la Pi; Subtis de reserva), sin pausar al buscarlos
+        "subtitles.languages": "Spanish", "subtitles.movie": "service.subtitles.subdivx",
+        "subtitles.tv": "service.subtitles.subdivx", "subtitles.pauseonsearch": "false",
     }
     ruta = base / "guisettings.xml"
     raiz = ET.parse(ruta).getroot() if ruta.exists() else ET.Element("settings", version="2")

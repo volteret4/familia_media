@@ -20,6 +20,8 @@ El mismo que pollo_media, Arctic Zephyr Mod: `deploy.sh` lo baja del repositorio
 
 El menú se rehace en cada despliegue: los cambios hechos desde el tema se pierden. TMDb Helper y Embuary van sin claves (ni OMDb ni Trakt): no comparten cuenta con la Pi, y por eso no salen las notas de Rotten Tomatoes.
 
+Subtítulos en castellano: Subdivx (el de siempre, como en la Pi) y Subtis, sin cuenta. Durante la peli, en el menú de subtítulos → «Descargar»; Kodi no pausa mientras busca.
+
 Letras: CU LRC Lyrics (`script.cu.lrclyrics`), que el tema ya trae preparado. Al poner música y abrir la pantalla de reproducción, la letra sale sobre la portada (sincronizada si la encuentra en lrclib o Musixmatch). La busca por internet; no hace falta que los ficheros la lleven.
 
 `script.module.imdbratings` queda siempre activado: el scraper de pelis lo necesita y, si está desactivado, cada búsqueda de títulos se corta a medias (pasó: Adultos se quedó sin series).
