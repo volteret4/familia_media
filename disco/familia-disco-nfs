@@ -28,23 +28,39 @@ bien() { montado && [[ $(findmnt -rn -o SOURCE "$P" | tail -1) == "$real" ]] \
 bien && exit 0
 
 log "$P muerto o en otro dispositivo: lo remonto desde $real"
-# Quita solo los montajes muertos; nunca uno que funciona
-while montado && ! bien; do umount -l "$P" || break; done
-montado && { log "No consigo quitar el montaje muerto de $P"; exit 1; }
-# Montar SIEMPRE a través de systemd: ntfs-3g (FUSE) queda en el cgroup de mnt-NFS.mount.
-# Con un mount a pelo desde este servicio, systemd mataba ntfs-3g al acabar y /mnt/NFS moría.
+
+# Contenedores con /mnt/NFS: hay que PARARLOS antes de montar. Mientras tengan agarrado el montaje
+# muerto, el kernel reutiliza ese montaje (mismo disco) y el ntfs-3g nuevo se cierra al instante.
+usan=()
+for c in $(docker ps -q 2>/dev/null); do
+    docker inspect -f '{{range .Mounts}}{{.Source}} {{end}}' "$c" | grep -q "^$P\| $P" && usan+=("$c")
+done
+for c in "${usan[@]}"; do log "Paro $(docker inspect -f '{{.Name}}' "$c")"; done
+(( ${#usan[@]} )) && docker stop "${usan[@]}" >/dev/null
+arrancar() { (( ${#usan[@]} )) && docker start "${usan[@]}" >/dev/null && log "Arrancados de nuevo los contenedores"; }
+
+# Quita los montajes muertos (nunca uno que funciona) y corta sus conexiones FUSE
+muertas=()
+while montado && ! bien; do
+    muertas+=("$(findmnt -rn -o MAJ:MIN --mountpoint "$P" | tail -1 | cut -d: -f2)")
+    umount -l "$P" || break
+done
+for n in "${muertas[@]}"; do echo 1 > "/sys/fs/fuse/connections/$n/abort" 2>/dev/null; done
+sleep 1
+
+# Montar a través de systemd: ntfs-3g queda en el cgroup de mnt-NFS.mount, no en el de este servicio
 for _ in $(seq 1 20); do systemctl is-active -q mnt-NFS.mount || break; sleep 0.5; done
 systemctl reset-failed mnt-NFS.mount 2>/dev/null
-systemctl start mnt-NFS.mount || { log "No se pudo montar $P"; exit 1; }
+montado || systemctl start mnt-NFS.mount
 sleep 2
-bien || { log "$P montado pero no se lee"; exit 1; }
-
-# Los contenedores con /mnt/NFS siguen viendo el montaje viejo: reiniciarlos
-for c in $(docker ps -q 2>/dev/null); do
-    if docker inspect -f '{{range .Mounts}}{{.Source}} {{end}}' "$c" | grep -q "^$P\| $P"; then
-        log "Reinicio $(docker inspect -f '{{.Name}}' "$c")"
-        docker restart "$c" >/dev/null
-    fi
-done
+if ! bien; then
+    log "$P sigue sin leerse. Procesos que aún tienen algo en el disco:"
+    for d in /proc/[0-9]*; do
+        n=$(ls -l "$d/fd" 2>/dev/null | grep -c "$P"); [[ $(readlink "$d/cwd") == $P* ]] && n=$((n+1))
+        (( n )) && log "  pid ${d#/proc/} $(cat "$d/comm") ($n)"
+    done
+    arrancar; exit 1
+fi
+arrancar
 systemctl is-active -q nfs-server && exportfs -ra
 log "$P vuelve a estar montado"
