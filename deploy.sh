@@ -14,8 +14,8 @@ ES=11.0.110
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/b/addons" "$TMP/sub"
 cp "$DIR"/instalar/{instalar.sh,configurar.py} "$DIR/.env" "$TMP/b/"
-# Tema de pollo_media (Arctic Zephyr Mod) con sus dependencias, del repositorio oficial de Kodi
-python3 -I "$DIR/instalar/repo.py" "$TMP/b/repo" skin.arctic.zephyr.mod
+# Tema de pollo_media (Arctic Zephyr Mod) y letras de canciones (CU LRC Lyrics), con sus dependencias, del repositorio oficial de Kodi
+python3 -I "$DIR/instalar/repo.py" "$TMP/b/repo" skin.arctic.zephyr.mod script.cu.lrclyrics
 
 curl -sfL -m60 "https://api.github.com/repos/warwickh/plugin.audio.subsonic/tarball/$SUBSONIC_TAG" | tar xz -C "$TMP/sub"
 A="$TMP/b/addons"
