@@ -21,18 +21,21 @@ findmnt -rn -S "$real" -o TARGET | while read -r m; do
     [[ $m == "$P" ]] || { log "Desmonto $m"; umount "$m" || umount -l "$m"; }
 done
 
-bien() { mountpoint -q "$P" && [[ $(findmnt -rn -o SOURCE "$P" | tail -1) == "$real" ]] \
+# OJO: mountpoint dice "no montado" si el FUSE está muerto (stat falla); findmnt lee la tabla de montajes
+montado() { findmnt -rn --mountpoint "$P" >/dev/null; }
+bien() { montado && [[ $(findmnt -rn -o SOURCE "$P" | tail -1) == "$real" ]] \
          && timeout 10 ls "$P" >/dev/null 2>&1; }
 bien && exit 0
 
 log "$P muerto o en otro dispositivo: lo remonto desde $real"
 # Quita solo los montajes muertos; nunca uno que funciona
-while mountpoint -q "$P" && ! bien; do umount -l "$P" || break; done
+while montado && ! bien; do umount -l "$P" || break; done
+montado && { log "No consigo quitar el montaje muerto de $P"; exit 1; }
 # Montar SIEMPRE a través de systemd: ntfs-3g (FUSE) queda en el cgroup de mnt-NFS.mount.
 # Con un mount a pelo desde este servicio, systemd mataba ntfs-3g al acabar y /mnt/NFS moría.
 for _ in $(seq 1 20); do systemctl is-active -q mnt-NFS.mount || break; sleep 0.5; done
 systemctl reset-failed mnt-NFS.mount 2>/dev/null
-mountpoint -q "$P" || systemctl start mnt-NFS.mount || { log "No se pudo montar $P"; exit 1; }
+systemctl start mnt-NFS.mount || { log "No se pudo montar $P"; exit 1; }
 sleep 2
 bien || { log "$P montado pero no se lee"; exit 1; }
 
