@@ -353,8 +353,11 @@ def pedidas():
     xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
 
 
-def telegram(texto):
-    datos = urlencode({"chat_id": CONFIG["telegram_chat"], "text": texto, "disable_web_page_preview": "true"}).encode()
+def telegram(texto, botones=None):
+    campos = {"chat_id": CONFIG["telegram_chat"], "text": texto, "disable_web_page_preview": "true"}
+    if botones:  # los atiende el orquestador de Tdarr en pepecono, que lee este mismo bot
+        campos["reply_markup"] = json.dumps({"inline_keyboard": botones})
+    datos = urlencode(campos).encode()
     with urlopen(Request(f"https://api.telegram.org/bot{CONFIG['telegram_token']}/sendMessage", data=datos),
                  timeout=15) as r:
         if not json.load(r).get("ok"):
@@ -417,7 +420,9 @@ def pedir():
     if imdb:
         lineas.append(f"https://www.imdb.com/title/{imdb}/")
     try:
-        telegram("\n".join(lineas))
+        # Pelis y documentales: en pepecono se buscan en HD-Olimpo y la versión elegida va a qBittorrent
+        hdo = [[{"text": "🔎 Buscar en HD-Olimpo", "callback_data": f"hdo:b:{f['id']}"}]] if media == "movie" else None
+        telegram("\n".join(lineas), hdo)
     except (URLError, OSError, ValueError) as e:
         xbmc.log(f"[peticiones] Telegram: {e}", xbmc.LOGWARNING)
         return dialogo.ok("Pedir", "No se ha podido enviar. Prueba más tarde.")
