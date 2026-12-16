@@ -39,13 +39,8 @@ for c in "${usan[@]}"; do log "Paro $(docker inspect -f '{{.Name}}' "$c")"; done
 (( ${#usan[@]} )) && docker stop "${usan[@]}" >/dev/null
 arrancar() { (( ${#usan[@]} )) && docker start "${usan[@]}" >/dev/null && log "Arrancados de nuevo los contenedores"; }
 
-# Quita los montajes muertos (nunca uno que funciona) y corta sus conexiones FUSE
-muertas=()
-while montado && ! bien; do
-    muertas+=("$(findmnt -rn -o MAJ:MIN --mountpoint "$P" | tail -1 | cut -d: -f2)")
-    umount -l "$P" || break
-done
-for n in "${muertas[@]}"; do echo 1 > "/sys/fs/fuse/connections/$n/abort" 2>/dev/null; done
+# Quita los montajes muertos (nunca uno que funciona)
+while montado && ! bien; do umount -l "$P" || break; done
 sleep 1
 
 # Montar a través de systemd: ntfs-3g queda en el cgroup de mnt-NFS.mount, no en el de este servicio
