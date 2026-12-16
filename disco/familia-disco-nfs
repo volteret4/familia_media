@@ -7,6 +7,9 @@ UUID=4288337E88337011
 P=/mnt/NFS
 DEV=/dev/disk/by-uuid/$UUID
 log() { echo "$*"; logger -t familia-disco-nfs "$*"; }
+# Una sola a la vez: udev puede lanzarlo dos veces seguidas (y dos a la vez se desmontaban entre sí)
+exec 9>/run/familia-disco-nfs.lock
+flock 9
 
 for _ in $(seq 1 20); do [[ -b $DEV ]] && break; sleep 1; done
 [[ -b $DEV ]] || { log "No aparece $DEV"; exit 1; }
@@ -18,16 +21,16 @@ findmnt -rn -S "$real" -o TARGET | while read -r m; do
     [[ $m == "$P" ]] || { log "Desmonto $m"; umount "$m" || umount -l "$m"; }
 done
 
-if mountpoint -q "$P" && timeout 10 ls "$P" >/dev/null 2>&1 \
-   && [[ $(findmnt -rn -o SOURCE "$P") == "$real" ]]; then
-    exit 0
-fi
+bien() { mountpoint -q "$P" && [[ $(findmnt -rn -o SOURCE "$P" | tail -1) == "$real" ]] \
+         && timeout 10 ls "$P" >/dev/null 2>&1; }
+bien && exit 0
 
 log "$P muerto o en otro dispositivo: lo remonto desde $real"
-while mountpoint -q "$P"; do umount -l "$P" || break; done
+# Quita solo los montajes muertos; nunca uno que funciona
+while mountpoint -q "$P" && ! bien; do umount -l "$P" || break; done
 systemctl reset-failed mnt-NFS.mount 2>/dev/null
-mount "$P" || { log "No se pudo montar $P"; exit 1; }
-timeout 10 ls "$P" >/dev/null || { log "$P montado pero no se lee"; exit 1; }
+mountpoint -q "$P" || mount "$P" || { log "No se pudo montar $P"; exit 1; }
+bien || { log "$P montado pero no se lee"; exit 1; }
 
 # Los contenedores con /mnt/NFS siguen viendo el montaje viejo: reiniciarlos
 for c in $(docker ps -q 2>/dev/null); do
