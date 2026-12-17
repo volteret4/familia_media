@@ -84,7 +84,7 @@ En `http://192.168.1.37:8482` (usuario `familia`) crea un puente que incluya sol
 
 ## Disco de /mnt/NFS
 
-El Toshiba USB (NTFS) se desconecta a veces un segundo y vuelve con otro nombre (`sdb` → `sdc`): `/mnt/NFS` se queda muerto (error de E/S), Kodi deja de reproducir y antes había que reiniciar. `sudo disco/disco.sh` (en doctrina) instala una regla udev y `familia-disco-nfs`: cuando el disco vuelve, desmonta lo muerto, lo monta otra vez en `/mnt/NFS` y reinicia los contenedores que lo usan (Plex, Jellyfin, Airsonic). También impide que se monte solo en `/run/media`. `sudo disco/disco.sh ahora` lo remonta ya. Registro: `journalctl -t familia-disco-nfs`.
+El Toshiba USB (NTFS) se desconecta a veces un segundo y vuelve con otro nombre (`sdb` → `sdc`): `/mnt/NFS` se queda muerto (error de E/S), Kodi deja de reproducir y antes había que reiniciar. `sudo disco/disco.sh` (en doctrina) instala una regla udev y `familia-disco-nfs`: cuando el disco vuelve, para los contenedores que lo usan (si no, el kernel reutiliza el montaje muerto y no se puede montar), desmonta lo muerto, lo monta otra vez en `/mnt/NFS` a través de `mnt-NFS.mount` y vuelve a arrancar esos contenedores. Plex, Jellyfin y Airsonic están parados y sin arranque automático desde el 17-12-2026. También impide que se monte solo en `/run/media`. `sudo disco/disco.sh ahora` lo remonta ya. Registro: `journalctl -t familia-disco-nfs`.
 
 La causa de fondo es física: el disco va a 480 Mb/s (USB 2, 500 mA), y a esa potencia un disco de 2,5" se puede quedar corto al arrancar a girar. Hay que enchufarlo en un puerto USB 3 (azul) y, si sigue pasando, cambiar el cable o ponerle un hub con alimentación.
 
