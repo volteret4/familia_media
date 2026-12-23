@@ -92,6 +92,21 @@ La causa de fondo es física: el disco va a 480 Mb/s (USB 2, 500 mA), y a esa po
 
 `mando/mando.sh` (en doctrina, con sudo): regla udev para que ningún mando USB apague ni suspenda el equipo, y teclas de Kodi (botón rojo = parar). `mando.sh probar` enseña qué manda cada tecla.
 
+## Tele a Kodi (botón rojo)
+
+La TCL es Google TV: HA la maneja con la integración Android TV Remote, sin adaptador CEC. `script.google_tele` («Tele») la enciende si está apagada y la pone en la entrada HDMI de doctrina. Lo lanzan el botón rojo del mando (el servicio `familia-voz-mando`; Kodi sigue recibiendo el Stop), la voz del mando («tele», «Kodi») y el Nest Hub («Ok Google, enciende tele», si el puente Matter ya lo incluye).
+
+1. Delante de la tele, en HA: Ajustes → Dispositivos y servicios → Añadir integración → Android TV Remote → IP de la tele → el código que sale en pantalla. Mejor fijar la IP de la tele en el router.
+2. En doctrina, como `familia`, con el número de la entrada HDMI de doctrina:
+
+```bash
+~/familia_media/tele/instalar_tele.sh 1
+```
+
+3. `sudo systemctl restart familia-voz-mando` para que el botón rojo lo use.
+
+Si la tele no cambia de entrada con `TV_INPUT_HDMI_N` (algunos modelos lo ignoran), la alternativa es la integración ADB con la depuración de red de la tele. El botón rojo se cambia con `MANDO_TELE` en `mando/mando.conf`.
+
 ## Botón de voz sin Google
 
 `sudo mando/mando.sh voz` (en doctrina) instala `familia-whisper` (reconocedor local, `127.0.0.1:10300`) y el servicio `familia-voz-mando`. Botón → micrófono del mando → Whisper → `script.google_*` de HA: los mismos nombres que con el Nest Hub, leídos de HA en cada orden, sin «Ok Google, enciende». Usa el `HASS_TOKEN` de `~/contenedores/matter/.env`. No guarda el sonido. Ante la duda no pone nada. `sudo mando/mando.sh sin-voz` lo quita; ajustes en `mando/mando.conf.example`.

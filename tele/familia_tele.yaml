@@ -1,0 +1,29 @@
+# familia_tele.yaml: lo carga tele/instalar_tele.sh en HA (script tele: !include familia_tele.yaml).
+# «Tele»: enciende la TCL (Google TV) y la pone en la entrada HDMI de doctrina. Lo usan el botón rojo
+# del mando, la voz del mando y el Nest Hub («Ok Google, enciende tele»). HDMI_DOCTRINA lo cambia el instalador.
+google_tele:
+  alias: Tele
+  mode: single
+  max_exceeded: silent
+  variables:
+    hdmi: HDMI_DOCTRINA
+    # El remote.* de Android TV Remote, sin depender de cómo se llame la tele al emparejarla
+    tele: "{{ integration_entities('androidtv_remote') | select('match', 'remote\\.') | first | default('') }}"
+  sequence:
+    - if: "{{ tele == '' }}"
+      then:
+        - stop: "Falta emparejar la tele con la integración Android TV Remote"
+    - if: "{{ not is_state(tele, 'on') }}"
+      then:
+        - action: remote.turn_on
+          target:
+            entity_id: "{{ tele }}"
+        - wait_template: "{{ is_state(tele, 'on') }}"
+          timeout: 15
+          continue_on_timeout: true
+        - delay: 3
+    - action: remote.send_command
+      target:
+        entity_id: "{{ tele }}"
+      data:
+        command: "TV_INPUT_HDMI_{{ hdmi }}"

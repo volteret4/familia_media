@@ -29,6 +29,9 @@ KODI = os.environ.get("KODI", "media_player.192_168_1_37")
 WHISPER = (os.environ.get("WHISPER_HOST", "127.0.0.1"), int(os.environ.get("WHISPER_PORT", "10300")))
 USB = os.environ.get("MANDO_USB", "")      # vid:pid; vacío = cualquier USB que tenga la tecla
 TECLAS = {int(t) for t in os.environ.get("MANDO_TECLAS", "582,583,217").split(",")}
+# Botón rojo (116 power): enciende la tele y la pone en doctrina. Kodi sigue recibiéndolo (para lo que suena)
+TELE = {int(t) for t in os.environ.get("MANDO_TELE", "116").split(",") if t.strip()}
+TELE_SCRIPT = os.environ.get("MANDO_TELE_SCRIPT", "script.google_tele")
 MICRO = os.environ.get("MANDO_MICRO", "")  # fuente de PulseAudio; vacío = la del mismo USB que el botón
 EV = struct.Struct("llHHi")
 RITMO = 16000
@@ -37,7 +40,7 @@ MINIMO, MARGEN = 0.74, 0.08                # parecido mínimo y ventaja sobre el
 OTRAS = {"Cine": ["una peli", "una pelicula", "peliculas", "pelis", "quiero ver una peli", "quiero ver una pelicula"], "Series": ["una serie", "quiero ver una serie"],
          "Dibujos": ["los dibujos", "dibujos animados"], "Sorpresa": ["una sorpresa"], "Música": ["canciones"],
          "Favorito": ["favoritos", "añadelo a favoritos", "guardalo en favoritos"],
-         "Cenando": ["estamos cenando", "la cena", "cenar"], "Cartelera": ["que hay", "que pelis hay"],
+         "Cenando": ["estamos cenando", "la cena", "cenar"], "Tele": ["la tele", "television", "kodi"], "Cartelera": ["que hay", "que pelis hay"],
          "Up": ["ap", "op", "app", "ub", "ab", "la peli ap", "ponap", "ponab"], "El cuerpo humano": ["erase una vez el cuerpo humano"]}
 RELLENO = {"ok", "okey", "google", "oye", "enciende", "pon", "ponme", "ponnos", "bon", "buen", "reproduce", "quiero", "queremos", "ver",
            "abre", "por", "favor", "porfa", "un", "una", "el", "la", "los", "las", "lo", "de", "del", "a", "en", "al",
@@ -242,7 +245,7 @@ def tiene_tecla(evento):
     if USB and ids.lower() != USB.lower():
         return False
     mapa = sum(int(b, 16) << (64 * i) for i, b in enumerate(reversed(bits)))
-    return raiz_usb(evento) is not None and any(mapa >> t & 1 for t in TECLAS)
+    return raiz_usb(evento) is not None and any(mapa >> t & 1 for t in TECLAS | TELE)
 
 
 def vacia(fd):
@@ -269,7 +272,13 @@ def escucha():
         for fd in select.select(list(abiertos), [], [], 5)[0]:
             try:
                 datos = os.read(fd, EV.size * 64)
-                if any(t == 1 and c in TECLAS and v == 1 for _, _, t, c, v in EV.iter_unpack(datos)):
+                if any(t == 1 and c in TELE and v == 1 for _, _, t, c, v in EV.iter_unpack(datos)):
+                    try:
+                        ha("services/script/turn_on", {"entity_id": TELE_SCRIPT})
+                        print("Botón rojo:", TELE_SCRIPT, flush=True)
+                    except Exception as err:
+                        print("Botón rojo:", type(err).__name__, err, flush=True)
+                elif any(t == 1 and c in TECLAS and v == 1 for _, _, t, c, v in EV.iter_unpack(datos)):
                     try:
                         atiende(abiertos[fd], fd)
                     except Exception as err:

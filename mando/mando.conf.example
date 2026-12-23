@@ -5,3 +5,6 @@ MANDO_USB=
 MANDO_TECLAS=582,583,217
 # Micrófono de PulseAudio. Vacío = el del propio mando
 MANDO_MICRO=
+# Botón rojo: enciende la tele y la pone en doctrina (116 power; vacío = no). Kodi también lo recibe (Stop)
+MANDO_TELE=116
+MANDO_TELE_SCRIPT=script.google_tele
