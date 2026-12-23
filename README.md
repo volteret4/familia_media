@@ -94,7 +94,7 @@ La causa de fondo es física: el disco va a 480 Mb/s (USB 2, 500 mA), y a esa po
 
 ## Tele a Kodi (botón rojo)
 
-La TCL es Google TV: HA la maneja con la integración Android TV Remote, sin adaptador CEC. `script.google_tele` («Tele») la enciende si está apagada y la pone en la entrada HDMI de doctrina. Lo lanzan el botón rojo del mando (el servicio `familia-voz-mando`; Kodi sigue recibiendo el Stop), la voz del mando («tele», «Kodi») y el Nest Hub («Ok Google, enciende tele», si el puente Matter ya lo incluye).
+La TCL es Google TV: HA la maneja con la integración Android TV Remote, sin adaptador CEC. `script.google_tele` («Kodi»; no «Tele», porque Google ya tiene la TCL como tele propia y se quedaría la orden) la enciende si está apagada y la pone en la entrada HDMI de doctrina. Lo lanzan el botón rojo del mando (el servicio `familia-voz-mando`; Kodi sigue recibiendo el Stop), la voz del mando («Kodi» o «tele») y el Nest Hub («Ok Google, enciende Kodi»: el puente Matter lo incluye solo, por el patrón `script.google_*`).
 
 1. Delante de la tele, en HA: Ajustes → Dispositivos y servicios → Añadir integración → Android TV Remote → IP de la tele → el código que sale en pantalla. Mejor fijar la IP de la tele en el router.
 2. En doctrina, como `familia`, con el número de la entrada HDMI de doctrina:

@@ -1,8 +1,8 @@
 # familia_tele.yaml: lo carga tele/instalar_tele.sh en HA (script tele: !include familia_tele.yaml).
-# «Tele»: enciende la TCL (Google TV) y la pone en la entrada HDMI de doctrina. Lo usan el botón rojo
-# del mando, la voz del mando y el Nest Hub («Ok Google, enciende tele»). HDMI_DOCTRINA lo cambia el instalador.
+# «Kodi» (no «Tele»: Google ya tiene la TCL como tele propia y se quedaría la orden): enciende la TCL (Google TV) y la pone en la entrada HDMI de doctrina. Lo usan el botón rojo
+# del mando, la voz del mando y el Nest Hub («Ok Google, enciende Kodi»). HDMI_DOCTRINA lo cambia el instalador.
 google_tele:
-  alias: Tele
+  alias: Kodi
   mode: single
   max_exceeded: silent
   variables:

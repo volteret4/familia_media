@@ -40,7 +40,7 @@ MINIMO, MARGEN = 0.74, 0.08                # parecido mínimo y ventaja sobre el
 OTRAS = {"Cine": ["una peli", "una pelicula", "peliculas", "pelis", "quiero ver una peli", "quiero ver una pelicula"], "Series": ["una serie", "quiero ver una serie"],
          "Dibujos": ["los dibujos", "dibujos animados"], "Sorpresa": ["una sorpresa"], "Música": ["canciones"],
          "Favorito": ["favoritos", "añadelo a favoritos", "guardalo en favoritos"],
-         "Cenando": ["estamos cenando", "la cena", "cenar"], "Tele": ["la tele", "television", "kodi"], "Cartelera": ["que hay", "que pelis hay"],
+         "Cenando": ["estamos cenando", "la cena", "cenar"], "Kodi": ["tele", "la tele", "television"], "Cartelera": ["que hay", "que pelis hay"],
          "Up": ["ap", "op", "app", "ub", "ab", "la peli ap", "ponap", "ponab"], "El cuerpo humano": ["erase una vez el cuerpo humano"]}
 RELLENO = {"ok", "okey", "google", "oye", "enciende", "pon", "ponme", "ponnos", "bon", "buen", "reproduce", "quiero", "queremos", "ver",
            "abre", "por", "favor", "porfa", "un", "una", "el", "la", "los", "las", "lo", "de", "del", "a", "en", "al",
