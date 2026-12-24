@@ -122,10 +122,12 @@ Si la tele no cambia de entrada con `TV_INPUT_HDMI_N` (algunos modelos lo ignora
 
 ## Panel «Tele» de HA
 
-`panel/instalar_panel.sh` (en doctrina, como `familia`; se puede repetir) crea en HA el panel **Tele** (`/familia-tele`, en la barra lateral) con botones Kodi, Orange, Cine (Adultos, pide el PIN si está Familia) y Cámara garaje (el recuadro en Kodi), el selector **Enanos** y la cámara en vivo.
+`panel/instalar_panel.sh` (en doctrina, como `familia`; se puede repetir) crea en HA el panel **Tele** (`/familia-tele`, en la barra lateral) con botones Kodi, Orange, Cine (Adultos, pide el PIN si está Familia) y Cámara garaje (el recuadro en Kodi), los selectores **Enanos** y **Cine (Adultos)** y la cámara en vivo.
 
 - El selector es `input_select.enanos`. «Panel: opciones de Enanos» lo rellena con los `script.google_*` de títulos al arrancar, al recargar y cada 15 min. Si `voz/generar.py` gana una orden fija, hay que añadirla a `fijos` en `panel/familia_panel_auto.yaml`.
-- Al elegir un título, «Panel: poner lo elegido en Enanos» lanza su script (Kodi y la tele a Kodi) y el selector vuelve a «—».
+- `input_select.adultos`: las pelis de `/mnt/NFS/pelis`, con un `script.adultos_*` por peli que hace `voz/generar.py` (los carga y repasa `instalar_voz.sh`). No empiezan por `google_`: ni el Nest ni la voz del mando los ven. El addon (orden `adulto`) solo acepta rutas de `/mnt/NFS/pelis/` que existan; si está Familia, pide el PIN y la pone al entrar en Adultos. Las copias repetidas de una peli (mismo título y año) salen una vez.
+- Al elegir un título, «Panel: poner lo elegido» lanza su script (Kodi y la tele a Kodi) y el selector vuelve a «—». (Los ids de las automatizaciones siguen siendo `panel_opciones_de_enanos` y `panel_poner_lo_elegido_en_enanos`.)
+- Para cambiar solo el addon sin reiniciar Kodi basta con copiar los `.py` a `~/.kodi/addons/script.familia.voz/` en doctrina: se leen en cada orden (`servicio.py`, al cambiar de perfil).
 - El panel se guarda por WebSocket (`panel/subir_panel.py`): si se cambia a mano en HA, el instalador lo pisa con `panel/panel.json`.
 
 ## Botón de voz sin Google

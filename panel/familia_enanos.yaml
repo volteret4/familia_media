@@ -1,8 +1,15 @@
 # familia_enanos.yaml: lo carga panel/instalar_panel.sh en HA (input_select: !include familia_enanos.yaml).
-# Selector de Enanos del panel «Tele». Las opciones (pelis y series) las rellena la automatización
-# «Panel: opciones de Enanos» con los script.google_* de títulos; «—» es «nada elegido».
+# Selectores del panel «Tele». Las opciones las rellena la automatización «Panel: opciones de los selectores»
+# con los scripts de títulos; «—» es «nada elegido».
 enanos:
   name: Enanos
   icon: mdi:teddy-bear
+  options:
+    - "—"
+
+# Pelis de Adultos (script.adultos_* de voz/generar.py). Kodi pide el PIN si está el perfil Familia.
+adultos:
+  name: Cine (Adultos)
+  icon: mdi:filmstrip
   options:
     - "—"

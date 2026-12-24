@@ -1,9 +1,10 @@
 # familia_panel_auto.yaml: lo carga panel/instalar_panel.sh en HA (automation panel: !include familia_panel_auto.yaml).
 - id: panel_enanos_opciones
-  alias: "Panel: opciones de Enanos"
+  alias: "Panel: opciones de los selectores"
   description: >-
-    Pone en input_select.enanos los títulos de Enanos: los script.google_* de voz/generar.py que no son órdenes fijas.
-    Al arrancar, al recargar y cada 15 min (instalar_voz.sh repasa los títulos cada hora).
+    Pone en input_select.enanos los títulos de Enanos (los script.google_* de voz/generar.py que no son órdenes
+    fijas) y en input_select.adultos las pelis de Adultos (script.adultos_*). Al arrancar, al recargar y cada 15 min
+    (instalar_voz.sh repasa los títulos cada hora).
   mode: single
   triggers:
     - trigger: homeassistant
@@ -27,31 +28,49 @@
       - script.google_garaje
       - script.google_tele
       - script.google_orange
-    opciones: >-
+    enanos: >-
       {{ ['—'] + (states.script | selectattr('entity_id', 'match', 'script\.google_')
-                  | rejectattr('entity_id', 'in', fijos) | map(attribute='name') | sort | list) }}
-  conditions:
-    - "{{ opciones != state_attr('input_select.enanos', 'options') }}"
+                  | rejectattr('entity_id', 'in', fijos) | map(attribute='name') | unique | sort | list) }}
+    adultos: >-
+      {{ ['—'] + (states.script | selectattr('entity_id', 'match', 'script\.adultos_')
+                  | map(attribute='name') | unique | sort | list) }}
   actions:
-    - action: input_select.set_options
-      target:
-        entity_id: input_select.enanos
-      data:
-        options: "{{ opciones }}"
+    - if: "{{ enanos != state_attr('input_select.enanos', 'options') }}"
+      then:
+        - action: input_select.set_options
+          target:
+            entity_id: input_select.enanos
+          data:
+            options: "{{ enanos }}"
+    - if: "{{ adultos != state_attr('input_select.adultos', 'options') }}"
+      then:
+        - action: input_select.set_options
+          target:
+            entity_id: input_select.adultos
+          data:
+            options: "{{ adultos }}"
 
 - id: panel_enanos_poner
-  alias: "Panel: poner lo elegido en Enanos"
-  description: Al elegir un título en input_select.enanos lanza su script.google_* (Kodi + tele a Kodi) y vuelve a «—».
+  alias: "Panel: poner lo elegido"
+  description: >-
+    Al elegir un título en input_select.enanos (script.google_*) o input_select.adultos (script.adultos_*) lanza su
+    script (Kodi + tele a Kodi) y el selector vuelve a «—».
   mode: single
   max_exceeded: silent
   triggers:
     - trigger: state
       entity_id: input_select.enanos
+      variables:
+        prefijo: google_
+    - trigger: state
+      entity_id: input_select.adultos
+      variables:
+        prefijo: adultos_
   conditions:
     - "{{ trigger.to_state.state not in ['—', 'unknown', 'unavailable'] }}"
   variables:
     script: >-
-      {{ states.script | selectattr('entity_id', 'match', 'script\.google_')
+      {{ states.script | selectattr('entity_id', 'match', 'script\\.' ~ prefijo)
          | selectattr('name', 'eq', trigger.to_state.state) | map(attribute='entity_id') | first | default('') }}
   actions:
     - if: "{{ script != '' }}"
@@ -61,6 +80,6 @@
             entity_id: "{{ script }}"
     - action: input_select.select_option
       target:
-        entity_id: input_select.enanos
+        entity_id: "{{ trigger.entity_id }}"
       data:
         option: "—"

@@ -20,7 +20,7 @@ python3 "$DIR/generar.py" ${ENANOS:+"$ENANOS"} > "$TMP/familia_voz.yaml"
 en_ha 'cat /config/familia_voz.yaml 2>/dev/null || true' > "$TMP/actual.yaml"
 mountpoint -q "$DISCO" || { echo "$DISCO se ha desconectado: no toco nada."; exit 0; }
 
-# Títulos (peli o serie) que estaban y ya no están; los que no se pudieron borrar siguen pendientes
+# Títulos (peli o serie, también las de Adultos) que estaban y ya no están; los que no se pudieron borrar siguen pendientes
 ESTADO="${XDG_STATE_HOME:-$HOME/.local/state}/familia_voz"; mkdir -p "$ESTADO"; touch "$ESTADO/pendientes"
 python3 - "$TMP/actual.yaml" "$TMP/familia_voz.yaml" "$ESTADO/pendientes" > "$TMP/pendientes" <<'PY'
 import json, sys
@@ -28,7 +28,7 @@ def lee(p):
     t = open(p).read()
     return json.loads(t.split("\n", 1)[1]) if t.strip() else {}
 def titulos(d):
-    return {k for k, v in d.items() if v["sequence"][0]["data"].get("params", {}).get("orden") in ("pelicula", "serie")}
+    return {k for k, v in d.items() if v["sequence"][0]["data"].get("params", {}).get("orden") in ("pelicula", "serie", "adulto")}
 antes, ahora = lee(sys.argv[1]), lee(sys.argv[2])
 print(*sorted((titulos(antes) | set(open(sys.argv[3]).read().split())) - set(ahora)), sep="\n")
 PY

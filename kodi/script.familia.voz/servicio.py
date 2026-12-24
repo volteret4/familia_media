@@ -3,7 +3,7 @@ import xbmc
 from comun import ejecutar_adultos, perfil, sacar_pendiente
 
 if perfil() == "Adultos":
-    orden = sacar_pendiente()
+    orden, ruta = sacar_pendiente()
     if orden:
         xbmc.Monitor().waitForAbort(3)
-        ejecutar_adultos(orden)
+        ejecutar_adultos(orden, ruta)

@@ -67,26 +67,42 @@ def abrir_favorito():
     rpc("Player.Open", item={"file": ruta}, options={"resume": True})
 
 
-def ejecutar_adultos(orden):
-    abrir_favorito() if orden == "favorito" else abrir_lista(orden)
+ADULTOS = "/mnt/NFS/pelis/"
+
+
+def ruta_adultos(ruta):
+    """Solo pelis de Adultos que existan: la ruta llega de Home Assistant."""
+    return bool(ruta) and ruta.startswith(ADULTOS) and ".." not in ruta and os.path.isfile(ruta)
+
+
+def ejecutar_adultos(orden, ruta=None):
+    if orden == "favorito":
+        abrir_favorito()
+    elif orden == "adulto":
+        if ruta_adultos(ruta):
+            rpc("Player.Open", item={"file": ruta}, options={"resume": True})
+        else:
+            aviso("Esa peli ya no está en el disco")
+    else:
+        abrir_lista(orden)
 
 
 def abrir_lista(orden):
     xbmc.executebuiltin(f"ActivateWindow(Videos,special://profile/playlists/video/{LISTAS[orden]}.xsp,return)")
 
 
-def guardar_pendiente(orden):
+def guardar_pendiente(orden, ruta=None):
     os.makedirs(DATOS, exist_ok=True)
     with open(PENDIENTE, "w") as f:
-        json.dump({"orden": orden, "hora": time.time()}, f)
+        json.dump({"orden": orden, "ruta": ruta, "hora": time.time()}, f)
 
 
 def sacar_pendiente():
-    """Orden que esperaba al PIN, si es reciente."""
+    """(orden, ruta) que esperaba al PIN, si es reciente; si no, (None, None)."""
     try:
         with open(PENDIENTE) as f:
             p = json.load(f)
         os.remove(PENDIENTE)
-        return p["orden"] if time.time() - p["hora"] < 180 else None
+        return (p["orden"], p.get("ruta")) if time.time() - p["hora"] < 180 else (None, None)
     except (OSError, ValueError, KeyError):
-        return None
+        return None, None

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""generar.py [carpeta Enanos] > familia_voz.yaml: scripts de Home Assistant para pedir cosas por voz.
+"""generar.py [carpeta Enanos [carpeta de pelis de Adultos]] > familia_voz.yaml: scripts de Home Assistant.
 
 Las órdenes fijas más un script por peli y serie de Enanos. El nombre (alias) es lo que se dice:
 «Ok Google, enciende <nombre>». Los nombres se cambian en nombres.json.
+Además un script.adultos_* por peli de Adultos (/mnt/NFS/pelis) para el selector del panel «Tele»: no empiezan
+por google_, así que ni el puente Matter ni la voz del mando los ven. Kodi pide el PIN si está Familia.
 """
 import json
 import re
@@ -33,20 +35,29 @@ def limpio(nombre):
     return re.split(r"[(\[]", nombre)[0].strip(" .-_")
 
 
-def titulos(raiz):
+def pelis_de(carpeta, orden="pelicula"):
     pelis = []
-    for p in sorted((raiz / "pelis").iterdir()):
+    for p in sorted(carpeta.iterdir()):
         videos = [p] if p.is_file() else sorted(p.rglob("*"), key=lambda v: -v.stat().st_size)
         videos = [v for v in videos if v.is_file() and v.suffix.lower() in VIDEO]
         if videos:
             base = p.stem if p.is_file() else p.name
             anio = re.search(r"\((\d{4})\)", base)
-            pelis.append((limpio(base), anio.group(1) if anio else "", "pelicula", str(videos[0])))
-    series = [(limpio(s.name), "", "serie", f"{s}/") for s in sorted((raiz / "series").iterdir()) if s.is_dir()]
-    repes = Counter(t for t, *_ in pelis + series)
-    for t, anio, orden, ruta in pelis + series:
+            pelis.append((limpio(base), anio.group(1) if anio else "", orden, str(videos[0])))
+    return pelis
+
+
+def con_anio_si_repe(cosas):
+    repes = Counter(t for t, *_ in cosas)
+    for t, anio, orden, ruta in cosas:
         nombre = NOMBRES.get(t, t)
         yield (f"{nombre} {anio}".strip() if repes[t] > 1 else nombre), orden, ruta
+
+
+def titulos(raiz):
+    pelis = pelis_de(raiz / "pelis")
+    series = [(limpio(s.name), "", "serie", f"{s}/") for s in sorted((raiz / "series").iterdir()) if s.is_dir()]
+    yield from con_anio_si_repe(pelis + series)
 
 
 def script(alias, orden, ruta=None):
@@ -62,12 +73,13 @@ def script(alias, orden, ruta=None):
 
 def main():
     raiz = Path(sys.argv[1] if len(sys.argv) > 1 else "/mnt/NFS/Enanos")
+    adultos = Path(sys.argv[2] if len(sys.argv) > 2 else "/mnt/NFS/pelis")
     lista = list(titulos(raiz))
     if not lista:
         sys.exit(f"No hay títulos en {raiz}")
     salida = {}
-    def anade(alias, cuerpo):
-        ident = base = "google_" + slug(alias)
+    def anade(alias, cuerpo, prefijo="google_"):
+        ident = base = prefijo + slug(alias)
         n = 2
         while ident in salida:
             ident, n = f"{base}_{n}", n + 1
@@ -82,6 +94,12 @@ def main():
         "action": "camera.play_stream", "target": {"entity_id": CAMARA}, "data": {"media_player": NEST}}]})
     for nombre, orden, ruta in lista:
         anade(nombre, script(nombre, orden, ruta))
+    if adultos.is_dir():
+        vistos = set()
+        for nombre, orden, ruta in con_anio_si_repe(pelis_de(adultos, "adulto")):
+            if nombre not in vistos:  # dos copias de la misma peli (mismo título y año): basta una
+                vistos.add(nombre)
+                anade(nombre, script(nombre, orden, ruta), "adultos_")
     print("# Generado por familia_media/voz/generar.py: no lo edites a mano")
     print(json.dumps(salida, ensure_ascii=False, indent=2))  # JSON es YAML válido
 

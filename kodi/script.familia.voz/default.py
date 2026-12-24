@@ -1,7 +1,8 @@
-"""Órdenes: cine, series, favorito, guardar_favorito, dibujos, sorpresa, musica, pelicula (ruta), serie (ruta), camara.
+"""Órdenes: cine, series, favorito, guardar_favorito, dibujos, sorpresa, musica, pelicula (ruta), serie (ruta), camara,
+adulto (ruta: una peli de /mnt/NFS/pelis/, del selector del panel «Tele» de HA).
 
 Home Assistant lo llama con Addons.ExecuteAddon y params {"orden": ..., "ruta": ...}.
-cine, series y favorito necesitan Adultos: si está Familia, piden el PIN. El resto solo reproduce
+cine, series, favorito y adulto necesitan Adultos: si está Familia, piden el PIN. El resto solo reproduce
 contenido de Enanos: las rutas de fuera se rechazan aquí. El perfil nunca cambia solo.
 """
 import os
@@ -13,7 +14,7 @@ from urllib.parse import unquote
 
 import xbmc
 import xbmcgui
-from comun import DATOS, aviso, capitulos, ejecutar_adultos, guardar_favorito, guardar_pendiente, perfil, rpc
+from comun import DATOS, aviso, ruta_adultos, capitulos, ejecutar_adultos, guardar_favorito, guardar_pendiente, perfil, rpc
 
 ENANOS = "/mnt/NFS/Enanos/"
 ALEATORIO = "plugin://plugin.audio.subsonic/?action=list_tracks&menu_id=tracks_random"
@@ -99,11 +100,13 @@ def main():
     if demasiadas():
         return
     xbmc.executebuiltin("CECActivateSource")  # enciende la tele si hay adaptador CEC
-    if orden in ("cine", "series", "favorito"):
+    if orden == "adulto" and not ruta_adultos(ruta):
+        return aviso("Eso no se puede pedir desde aquí")
+    if orden in ("cine", "series", "favorito", "adulto"):
         if perfil() == "Adultos":
-            ejecutar_adultos(orden)
+            ejecutar_adultos(orden, ruta)
         else:
-            guardar_pendiente(orden)
+            guardar_pendiente(orden, ruta)
             xbmc.executebuiltin("LoadProfile(Adultos,prompt)")
     elif orden == "guardar_favorito":
         guardar_favorito()
