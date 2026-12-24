@@ -1,0 +1,8 @@
+# familia_tele_texto.yaml: lo carga tele/instalar_tele.sh en HA (input_text: !include familia_tele_texto.yaml).
+# Entrada HDMI que puso script.tele_entrada por última vez; vacío si no se sabe. La TCL no dice en qué HDMI está
+# (en todas las entradas la app es com.tcl.tv), así que se apunta al ponerla y se olvida en cuanto cambia algo
+# (familia_tele_auto.yaml).
+tele_entrada:
+  name: Entrada de la tele
+  icon: mdi:video-input-hdmi
+  max: 2

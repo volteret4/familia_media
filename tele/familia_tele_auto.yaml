@@ -1,0 +1,24 @@
+# familia_tele_auto.yaml: lo carga tele/instalar_tele.sh en HA (automation tele: !include familia_tele_auto.yaml).
+- id: tele_entrada_olvidar
+  alias: "Tele: olvidar la entrada apuntada"
+  description: >-
+    Vacía input_text.tele_entrada si se apaga la tele, se pierde la conexión o deja la app com.tcl.tv (menú de
+    entradas, otra app…): a partir de ahí no se sabe en qué HDMI está. Durante script.tele_entrada no hace nada
+    (lo apunta él al terminar).
+  mode: queued
+  triggers:
+    - trigger: state
+      entity_id: remote.living_room_beyondtv
+  conditions:
+    - "{{ states('input_text.tele_entrada') != '' }}"
+    - condition: state
+      entity_id: script.tele_entrada
+      state: "off"
+    - "{{ not is_state('remote.living_room_beyondtv', 'on')
+          or state_attr('remote.living_room_beyondtv', 'current_activity') != 'com.tcl.tv' }}"
+  actions:
+    - action: input_text.set_value
+      target:
+        entity_id: input_text.tele_entrada
+      data:
+        value: ""

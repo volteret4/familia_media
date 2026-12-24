@@ -116,6 +116,8 @@ La TCL es Google TV: HA la maneja con la integración Android TV Remote, sin ada
 
 «Ok Google, enciende Orange» (`script.google_orange`) pone la tele en HDMI 1, el deco de Orange TV. Los dos scripts llaman a `script.tele_entrada` (campo `hdmi`), que hace las pulsaciones. Entradas de la TCL: HDMI 1 = Orange, HDMI 3 = doctrina (Kodi).
 
+La TCL no dice en qué HDMI está (la app es `com.tcl.tv` en todas). `tele_entrada` apunta la que pone en `input_text.tele_entrada` y, si se le pide la misma y la tele sigue en `com.tcl.tv`, no toca nada. «Tele: olvidar la entrada apuntada» la vacía en cuanto se apaga la tele, se pierde la conexión o se abre otra app o el menú de entradas (cambiar con el mando físico pasa por ese menú). La automatización usa `remote.living_room_beyondtv` a mano: si se vuelve a emparejar la tele con otro nombre, cambiarlo en `tele/familia_tele_auto.yaml`.
+
 Si la tele no cambia de entrada con `TV_INPUT_HDMI_N` (algunos modelos lo ignoran), la alternativa es la integración ADB con la depuración de red de la tele. El botón rojo se cambia con `MANDO_TELE` en `mando/mando.conf`.
 
 ## Panel «Tele» de HA

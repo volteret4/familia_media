@@ -44,6 +44,10 @@ tele_entrada:
         - wait_template: "{{ states(tele) not in ['unavailable', 'unknown'] }}"
           timeout: 60
           continue_on_timeout: false
+    - if: "{{ is_state(tele, 'on') and state_attr(tele, 'current_activity') == 'com.tcl.tv'
+              and states('input_text.tele_entrada') == hdmi | string }}"
+      then:
+        - stop: "La tele ya está en esa entrada"
     - if: "{{ not is_state(tele, 'on') }}"
       then:
         - action: remote.turn_on
@@ -81,3 +85,10 @@ tele_entrada:
         entity_id: "{{ tele }}"
       data:
         command: DPAD_CENTER
+    # Que cierre el menú y vuelva com.tcl.tv antes de apuntarla (si no, la automatización de olvidar la borraría)
+    - delay: 3
+    - action: input_text.set_value
+      target:
+        entity_id: input_text.tele_entrada
+      data:
+        value: "{{ hdmi }}"
