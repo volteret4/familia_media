@@ -22,8 +22,31 @@ google_tele:
           timeout: 15
           continue_on_timeout: true
         - delay: 3
+    # Esta TCL no hace caso a TV_INPUT_HDMI_N ni a los enlaces passthrough. Se imita el mando: la tecla TV deja
+    # siempre la entrada TV, que es la primera del menú de entradas (F3; vertical, cíclico: TV, HDMI 1, 2, 3…),
+    # y desde ahí se baja hdmi veces y OK.
     - action: remote.send_command
       target:
         entity_id: "{{ tele }}"
       data:
-        command: "TV_INPUT_HDMI_{{ hdmi }}"
+        command: TV
+    - delay: 4
+    - action: remote.send_command
+      target:
+        entity_id: "{{ tele }}"
+      data:
+        command: F3
+    - delay: 3
+    - action: remote.send_command
+      target:
+        entity_id: "{{ tele }}"
+      data:
+        command: DPAD_DOWN
+        num_repeats: "{{ hdmi | int }}"
+        delay_secs: 0.4
+    - delay: 1
+    - action: remote.send_command
+      target:
+        entity_id: "{{ tele }}"
+      data:
+        command: DPAD_CENTER
