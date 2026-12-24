@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# instalar_tele.sh: corre EN doctrina como familia. Carga en Home Assistant el script «Tele» (script.google_tele).
+# instalar_tele.sh: corre EN doctrina como familia. Carga en Home Assistant los scripts «Kodi» (script.google_tele), «Orange» (script.google_orange) y tele_entrada.
 # Uso:  ./instalar_tele.sh [N]   N = entrada HDMI de la tele donde está doctrina (por defecto TELE_HDMI o 1)
 # Se puede repetir. Si HA no acepta la configuración, la deja como estaba.
 #
@@ -27,7 +27,7 @@ fi
 rm -f /tmp/familia_tele.*.$$
 TOKEN="$(sed -n 's/^HASS_TOKEN=//p' "$ENV_MATTER")"
 curl -sf -m30 -o /dev/null -X POST -H @- "$URL/api/services/script/reload" <<< "Authorization: Bearer $TOKEN"
-echo "Cargado script.google_tele (HDMI $HDMI)."
+echo "Cargados script.google_tele (Kodi, HDMI $HDMI), script.google_orange (Orange, HDMI 1) y script.tele_entrada."
 if ! curl -sf -m10 -H @- "$URL/api/states" <<< "Authorization: Bearer $TOKEN" | grep -q '"remote\.'; then
     echo "Falta emparejar la tele: Ajustes → Dispositivos y servicios → Añadir integración → Android TV Remote."
 fi

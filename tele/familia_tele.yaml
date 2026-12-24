@@ -1,12 +1,36 @@
 # familia_tele.yaml: lo carga tele/instalar_tele.sh en HA (script tele: !include familia_tele.yaml).
-# «Kodi» (no «Tele»: Google ya tiene la TCL como tele propia y se quedaría la orden): enciende la TCL (Google TV) y la pone en la entrada HDMI de doctrina. Lo usan el botón rojo
-# del mando, la voz del mando y el Nest Hub («Ok Google, enciende Kodi»). HDMI_DOCTRINA lo cambia el instalador.
+# tele_entrada: enciende la TCL (Google TV) si hace falta y la pone en la entrada HDMI que se le pase (campo hdmi).
+# «Kodi» (script.google_tele; no «Tele»: Google ya tiene la TCL como tele propia y se quedaría la orden) la pone en la
+# entrada de doctrina; lo usan el botón rojo del mando, la voz del mando y el Nest Hub («Ok Google, enciende Kodi»).
+# HDMI_DOCTRINA lo cambia el instalador. «Orange» (script.google_orange) la pone en HDMI 1, el deco de Orange TV.
+# Los dos los publica el puente Matter (patrón script.google_*).
 google_tele:
   alias: Kodi
   mode: single
   max_exceeded: silent
+  sequence:
+    - action: script.tele_entrada
+      data:
+        hdmi: HDMI_DOCTRINA
+
+google_orange:
+  alias: Orange
+  mode: single
+  max_exceeded: silent
+  sequence:
+    - action: script.tele_entrada
+      data:
+        hdmi: 1
+
+tele_entrada:
+  alias: Entrada de la tele
+  mode: single
+  max_exceeded: silent
+  fields:
+    hdmi:
+      description: Número de la entrada HDMI (1-4)
+      example: 1
   variables:
-    hdmi: HDMI_DOCTRINA
     # El remote.* de Android TV Remote, sin depender de cómo se llame la tele al emparejarla
     tele: "{{ integration_entities('androidtv_remote') | select('match', 'remote\\.') | first | default('') }}"
   sequence:

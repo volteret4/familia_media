@@ -114,6 +114,8 @@ La TCL es Google TV: HA la maneja con la integración Android TV Remote, sin ada
 
 3. `sudo systemctl restart familia-voz-mando` para que el botón rojo lo use.
 
+«Ok Google, enciende Orange» (`script.google_orange`) pone la tele en HDMI 1, el deco de Orange TV. Los dos scripts llaman a `script.tele_entrada` (campo `hdmi`), que hace las pulsaciones. Entradas de la TCL: HDMI 1 = Orange, HDMI 3 = doctrina (Kodi).
+
 Si la tele no cambia de entrada con `TV_INPUT_HDMI_N` (algunos modelos lo ignoran), la alternativa es la integración ADB con la depuración de red de la tele. El botón rojo se cambia con `MANDO_TELE` en `mando/mando.conf`.
 
 ## Botón de voz sin Google
