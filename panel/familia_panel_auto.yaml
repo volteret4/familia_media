@@ -1,0 +1,66 @@
+# familia_panel_auto.yaml: lo carga panel/instalar_panel.sh en HA (automation panel: !include familia_panel_auto.yaml).
+- id: panel_enanos_opciones
+  alias: "Panel: opciones de Enanos"
+  description: >-
+    Pone en input_select.enanos los títulos de Enanos: los script.google_* de voz/generar.py que no son órdenes fijas.
+    Al arrancar, al recargar y cada 15 min (instalar_voz.sh repasa los títulos cada hora).
+  mode: single
+  triggers:
+    - trigger: homeassistant
+      event: start
+    - trigger: event
+      event_type: automation_reloaded
+    - trigger: time_pattern
+      minutes: "/15"
+  variables:
+    # Órdenes fijas (voz/generar.py y tele/familia_tele.yaml): no son títulos. Si se añade una, ponerla aquí.
+    fijos:
+      - script.google_cine
+      - script.google_series
+      - script.google_dibujos
+      - script.google_sorpresa
+      - script.google_musica
+      - script.google_favorito
+      - script.google_cenando
+      - script.google_camara
+      - script.google_cartelera
+      - script.google_garaje
+      - script.google_tele
+      - script.google_orange
+    opciones: >-
+      {{ ['—'] + (states.script | selectattr('entity_id', 'match', 'script\.google_')
+                  | rejectattr('entity_id', 'in', fijos) | map(attribute='name') | sort | list) }}
+  conditions:
+    - "{{ opciones != state_attr('input_select.enanos', 'options') }}"
+  actions:
+    - action: input_select.set_options
+      target:
+        entity_id: input_select.enanos
+      data:
+        options: "{{ opciones }}"
+
+- id: panel_enanos_poner
+  alias: "Panel: poner lo elegido en Enanos"
+  description: Al elegir un título en input_select.enanos lanza su script.google_* (Kodi + tele a Kodi) y vuelve a «—».
+  mode: single
+  max_exceeded: silent
+  triggers:
+    - trigger: state
+      entity_id: input_select.enanos
+  conditions:
+    - "{{ trigger.to_state.state not in ['—', 'unknown', 'unavailable'] }}"
+  variables:
+    script: >-
+      {{ states.script | selectattr('entity_id', 'match', 'script\.google_')
+         | selectattr('name', 'eq', trigger.to_state.state) | map(attribute='entity_id') | first | default('') }}
+  actions:
+    - if: "{{ script != '' }}"
+      then:
+        - action: script.turn_on
+          target:
+            entity_id: "{{ script }}"
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.enanos
+      data:
+        option: "—"

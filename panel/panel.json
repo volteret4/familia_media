@@ -1,0 +1,42 @@
+{
+  "title": "Tele",
+  "views": [
+    {
+      "title": "Tele",
+      "path": "tele",
+      "icon": "mdi:television",
+      "type": "sections",
+      "max_columns": 2,
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {"type": "heading", "heading": "Tele"},
+            {"type": "button", "entity": "script.google_tele", "name": "Kodi", "icon": "mdi:kodi",
+             "show_state": false, "tap_action": {"action": "perform-action", "perform_action": "script.turn_on",
+             "target": {"entity_id": "script.google_tele"}}, "grid_options": {"columns": 6, "rows": 2}},
+            {"type": "button", "entity": "script.google_orange", "name": "Orange", "icon": "mdi:television-box",
+             "show_state": false, "tap_action": {"action": "perform-action", "perform_action": "script.turn_on",
+             "target": {"entity_id": "script.google_orange"}}, "grid_options": {"columns": 6, "rows": 2}},
+            {"type": "button", "entity": "script.google_cine", "name": "Cine (Adultos)", "icon": "mdi:filmstrip",
+             "show_state": false, "tap_action": {"action": "perform-action", "perform_action": "script.turn_on",
+             "target": {"entity_id": "script.google_cine"}}, "grid_options": {"columns": 6, "rows": 2}},
+            {"type": "button", "entity": "script.google_camara", "name": "Cámara garaje", "icon": "mdi:cctv",
+             "show_state": false, "tap_action": {"action": "perform-action", "perform_action": "script.turn_on",
+             "target": {"entity_id": "script.google_camara"}}, "grid_options": {"columns": 6, "rows": 2}},
+            {"type": "tile", "entity": "input_select.enanos", "name": "Enanos", "icon": "mdi:teddy-bear",
+             "features": [{"type": "select-options"}], "features_position": "bottom", "grid_options": {"columns": 12}}
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {"type": "heading", "heading": "Garaje"},
+            {"type": "picture-entity", "entity": "camera.garaje_fluido", "camera_view": "live", "show_name": false,
+             "show_state": false, "grid_options": {"columns": 12}}
+          ]
+        }
+      ]
+    }
+  ]
+}

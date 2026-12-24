@@ -118,6 +118,14 @@ La TCL es Google TV: HA la maneja con la integración Android TV Remote, sin ada
 
 Si la tele no cambia de entrada con `TV_INPUT_HDMI_N` (algunos modelos lo ignoran), la alternativa es la integración ADB con la depuración de red de la tele. El botón rojo se cambia con `MANDO_TELE` en `mando/mando.conf`.
 
+## Panel «Tele» de HA
+
+`panel/instalar_panel.sh` (en doctrina, como `familia`; se puede repetir) crea en HA el panel **Tele** (`/familia-tele`, en la barra lateral) con botones Kodi, Orange, Cine (Adultos, pide el PIN si está Familia) y Cámara garaje (el recuadro en Kodi), el selector **Enanos** y la cámara en vivo.
+
+- El selector es `input_select.enanos`. «Panel: opciones de Enanos» lo rellena con los `script.google_*` de títulos al arrancar, al recargar y cada 15 min. Si `voz/generar.py` gana una orden fija, hay que añadirla a `fijos` en `panel/familia_panel_auto.yaml`.
+- Al elegir un título, «Panel: poner lo elegido en Enanos» lanza su script (Kodi y la tele a Kodi) y el selector vuelve a «—».
+- El panel se guarda por WebSocket (`panel/subir_panel.py`): si se cambia a mano en HA, el instalador lo pisa con `panel/panel.json`.
+
 ## Botón de voz sin Google
 
 `sudo mando/mando.sh voz` (en doctrina) instala `familia-whisper` (reconocedor local, `127.0.0.1:10300`) y el servicio `familia-voz-mando`. Botón → micrófono del mando → Whisper → `script.google_*` de HA: los mismos nombres que con el Nest Hub, leídos de HA en cada orden, sin «Ok Google, enciende». Usa el `HASS_TOKEN` de `~/contenedores/matter/.env`. No guarda el sonido. Ante la duda no pone nada. `sudo mando/mando.sh sin-voz` lo quita; ajustes en `mando/mando.conf.example`.
