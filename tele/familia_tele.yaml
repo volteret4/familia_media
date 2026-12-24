@@ -37,6 +37,13 @@ tele_entrada:
     - if: "{{ tele == '' }}"
       then:
         - stop: "Falta emparejar la tele con la integración Android TV Remote"
+    # Recién encendida (o tras un rato en reposo) la integración tarda en volver a conectar: hasta entonces las
+    # pulsaciones se pierden sin error. Se espera a que vuelva.
+    - if: "{{ states(tele) in ['unavailable', 'unknown'] }}"
+      then:
+        - wait_template: "{{ states(tele) not in ['unavailable', 'unknown'] }}"
+          timeout: 60
+          continue_on_timeout: false
     - if: "{{ not is_state(tele, 'on') }}"
       then:
         - action: remote.turn_on
