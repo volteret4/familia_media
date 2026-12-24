@@ -1,4 +1,4 @@
-"""Órdenes: cine, series, favorito, guardar_favorito, dibujos, sorpresa, musica, pelicula (ruta), serie (ruta).
+"""Órdenes: cine, series, favorito, guardar_favorito, dibujos, sorpresa, musica, pelicula (ruta), serie (ruta), camara.
 
 Home Assistant lo llama con Addons.ExecuteAddon y params {"orden": ..., "ruta": ...}.
 cine, series y favorito necesitan Adultos: si está Familia, piden el PIN. El resto solo reproduce
@@ -93,6 +93,9 @@ def musica():
 def main():
     params = dict(a.split("=", 1) for a in sys.argv[1:] if "=" in a)
     orden, ruta = params.get("orden", ""), unquote(params.get("ruta", ""))
+    if orden == "camara":  # sin el freno ni CEC: tiene que salir ya y no cambiar nada de lo que se ve
+        from camara import camara
+        return camara()
     if demasiadas():
         return
     xbmc.executebuiltin("CECActivateSource")  # enciende la tele si hay adaptador CEC

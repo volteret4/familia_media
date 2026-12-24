@@ -1,0 +1,22 @@
+# familia_camara.yaml: lo carga camara/instalar_camara.sh en HA (automation camara: !include familia_camara.yaml).
+# Si la Reolink del garaje ve a una persona y Kodi está encendido, sale el recuadro de la cámara en Kodi
+# (script.google_camara, el mismo que «Ok Google, enciende cámara»). Como mucho una vez por minuto.
+- id: familia_camara_persona
+  alias: Cámara en Kodi al ver a alguien
+  mode: single
+  max_exceeded: silent
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.garaje_persona
+      to: "on"
+  conditions:
+    - condition: not
+      conditions:
+        - condition: state
+          entity_id: media_player.192_168_1_37
+          state: ["off", "unavailable", "unknown"]
+  actions:
+    - action: script.turn_on
+      target:
+        entity_id: script.google_camara
+    - delay: 60

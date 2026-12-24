@@ -74,6 +74,15 @@ cd ~/contenedores/matter && chmod 600 .env && docker compose up -d
 
 En `http://192.168.1.37:8482` (usuario `familia`) crea un puente que incluya solo el patrón `script.google_*` y escanea su QR desde la app Google Home, en la wifi de esa casa y con la cuenta dueña del Nest Hub.
 
+## Cámara del garaje (Reolink)
+
+RLC-510WA en `192.168.1.11`, con la integración Reolink de HA (`camera.garaje_*`). RTSP y el audio están activados en la cámara.
+
+- «Ok Google, enciende cámara» (`script.google_camara`): recuadro con la cámara arriba a la derecha de Kodi, encima de lo que se vea, durante 30 s. OK: pantalla completa con sonido; Atrás o Stop: vuelve a lo que se veía por donde iba. Lo hace `kodi/script.familia.voz/camara.py` (ffmpeg saca fotogramas del flujo pequeño).
+- Sale solo si la cámara ve a una persona y Kodi está encendido, como mucho una vez por minuto (`camara/familia_camara.yaml`).
+- «Ok Google, enciende garaje» (`script.google_garaje`): la cámara en el Nest Hub, por Cast.
+- `camara/instalar_camara.sh` (en doctrina, como `familia`): escribe para Kodi las direcciones de la cámara con las credenciales que ya tiene HA y carga la automatización. Repetirlo si cambia la contraseña de la cámara.
+
 ## Voz
 
 «Ok Google, enciende…» + cine, series, favorito (guarda lo que se ve), cenando (sigue lo guardado), dibujos, sorpresa, música, cartelera o un título de Enanos. Cine, series y cenando necesitan Adultos y piden el PIN si está Familia; el perfil no vuelve solo. Aparte de cenando, por voz nunca se reproduce nada de fuera de Enanos.

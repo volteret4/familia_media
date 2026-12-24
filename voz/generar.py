@@ -15,10 +15,12 @@ from urllib.parse import quote
 KODI = "media_player.192_168_1_37"
 ALTAVOZ = "media_player.cuarto_de_estar"
 TTS = "tts.google_translate_en_com"
+NEST = "media_player.cuarto_de_estar"  # el Nest Hub
+CAMARA = "camera.garaje_fluido"  # Reolink del garaje (flujo pequeño: arranca antes)
 TELE = "script.google_tele"  # tele/familia_tele.yaml: pone la tele en la entrada de doctrina
 VIDEO = {".mkv", ".mp4", ".avi", ".m4v", ".ts"}
 ORDENES = [("Cine", "cine"), ("Series", "series"), ("Dibujos", "dibujos"), ("Sorpresa", "sorpresa"), ("Música", "musica"),
-           ("Favorito", "guardar_favorito"), ("Cenando", "favorito")]
+           ("Favorito", "guardar_favorito"), ("Cenando", "favorito"), ("Cámara", "camara")]
 NOMBRES = json.loads((Path(__file__).resolve().parent / "nombres.json").read_text())
 
 
@@ -53,7 +55,7 @@ def script(alias, orden, ruta=None):
         params["ruta"] = quote(ruta, safe="/")  # comas, paréntesis y = romperían los parámetros de Kodi
     pasos = [{"action": "kodi.call_method", "target": {"entity_id": KODI},
               "data": {"method": "Addons.ExecuteAddon", "addonid": "script.familia.voz", "params": params, "wait": False}}]
-    if orden != "guardar_favorito":  # lo que pone algo en Kodi pone también la tele en Kodi (sin esperar: va a la vez)
+    if orden not in ("guardar_favorito", "camara"):  # lo que pone algo en Kodi pone la tele en Kodi (a la vez); la cámara es un recuadro encima de lo que se vea
         pasos.append({"action": "script.turn_on", "target": {"entity_id": TELE}})
     return {"alias": alias, "mode": "single", "sequence": pasos}  # sequence[0] es Kodi: lo lee instalar_voz.sh
 
@@ -76,6 +78,8 @@ def main():
         "action": "tts.speak", "target": {"entity_id": TTS},
         "data": {"media_player_entity_id": ALTAVOZ, "language": "es", "cache": True,
                  "message": "En dibujos hay: " + ", ".join(n for n, *_ in lista) + ". Di enciende, y el título."}}]})
+    anade("Garaje", {"alias": "Garaje", "mode": "single", "sequence": [{  # la cámara en el Nest Hub
+        "action": "camera.play_stream", "target": {"entity_id": CAMARA}, "data": {"media_player": NEST}}]})
     for nombre, orden, ruta in lista:
         anade(nombre, script(nombre, orden, ruta))
     print("# Generado por familia_media/voz/generar.py: no lo edites a mano")
