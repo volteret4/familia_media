@@ -9,11 +9,13 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 HOST="${FAMILIA_HOST:-familia@100.78.177.97}"
 SUBSONIC_TAG=v3.0.2
 ES=11.0.110
-[[ -f "$DIR/.env" ]] || { echo "Falta $DIR/.env (copia .env.example)"; exit 1; }
+[[ -f "$DIR/.env" || -f "$DIR/.encrypted.env" ]] || { echo "Falta $DIR/.env (copia .env.example)"; exit 1; }
 
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/b/addons" "$TMP/sub"
-cp "$DIR"/instalar/{instalar.sh,configurar.py} "$DIR/.env" "$TMP/b/"
+cp "$DIR"/instalar/{instalar.sh,configurar.py} "$TMP/b/"
+# El .env en claro si existe; si no, el cifrado con sops (va en claro solo dentro del temporal)
+if [[ -f "$DIR/.env" ]]; then cp "$DIR/.env" "$TMP/b/.env"; else (umask 077; sops -d "$DIR/.encrypted.env" > "$TMP/b/.env"); fi
 # Tema de pollo_media (Arctic Zephyr Mod) y letras de canciones (CU LRC Lyrics), con sus dependencias, del repositorio oficial de Kodi
 python3 -I "$DIR/instalar/repo.py" "$TMP/b/repo" skin.arctic.zephyr.mod script.cu.lrclyrics service.subtitles.subdivx service.subtitles.subtis
 
