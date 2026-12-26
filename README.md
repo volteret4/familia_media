@@ -36,6 +36,13 @@ Familia solo ve el panel de los enanos: pelis con el género Familia y calificac
 
 Necesita `TMDB_API_KEY`, `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID` en `.env`; sin ellas el deploy avisa y el addon no funciona. La Pi (pollo_media) instala el mismo addon desde este repo, con sus propias claves, y lo enseña como widget en Pelis, Series y Enanos.
 
+## Trakt (qué se ha visto)
+
+`script.trakt` va en los dos perfiles, sin pedir nota al acabar. La cuenta es la de doctrina (no la de pepecono). Para saber qué se ha visto allí y qué se puede borrar: pestaña Conversión → Comparar de la web de películas (repo cine).
+
+- **Kodi**: la primera vez que arranca cada perfil, el addon enseña un código en la tele. Se mete en https://trakt.tv/activate con la sesión de la cuenta de doctrina abierta. Si se pasa el tiempo, se vuelve a pedir en Addons → Trakt → Ajustes.
+- **Web de películas**: en la pestaña Cola, «Conectar Trakt 🏠 doctrina». Se mete su código igual, con la misma cuenta. No hace falta contraseña en ningún `.env`.
+
 ## Desplegar
 
 1. Rellena `PIN_ADULTOS` y `KODI_PASS` en `.env` (las de Navidrome salen de `pollo_media/.env`).

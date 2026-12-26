@@ -183,6 +183,15 @@ def navidrome(base, env):
         escribir(base / "addon_data" / addon / "settings.xml", f'<settings version="2">\n{filas}</settings>\n', privado=True)
 
 
+def trakt(base):
+    """script.trakt sin preguntar nota al acabar cada peli o capítulo. Solo la primera vez: no pisa la autorización."""
+    ruta = base / "addon_data/script.trakt/settings.xml"
+    if ruta.exists():
+        return
+    filas = "".join(f'    <setting id="{k}">{v}</setting>\n' for k, v in (("rate_movie", "false"), ("rate_episode", "false")))
+    escribir(ruta, f'<settings version="2">\n{filas}</settings>\n')
+
+
 def peticiones(maestro, env):
     """Solo en el perfil maestro: el addon la lee desde ahí también en Familia."""
     claves = ("TMDB_API_KEY", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID")
@@ -310,6 +319,7 @@ def main():
         navidrome(base, env)
         favoritos(base, adultos)
         tema(base, adultos)
+        trakt(base)
     peticiones(maestro, env)
     print("perfiles Adultos (con PIN) y Familia configurados")
 

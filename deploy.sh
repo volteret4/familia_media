@@ -16,8 +16,9 @@ mkdir -p "$TMP/b/addons" "$TMP/sub"
 cp "$DIR"/instalar/{instalar.sh,configurar.py} "$TMP/b/"
 # El .env en claro si existe; si no, el cifrado con sops (va en claro solo dentro del temporal)
 if [[ -f "$DIR/.env" ]]; then cp "$DIR/.env" "$TMP/b/.env"; else (umask 077; sops -d "$DIR/.encrypted.env" > "$TMP/b/.env"); fi
-# Tema de pollo_media (Arctic Zephyr Mod) y letras de canciones (CU LRC Lyrics), con sus dependencias, del repositorio oficial de Kodi
-python3 -I "$DIR/instalar/repo.py" "$TMP/b/repo" skin.arctic.zephyr.mod script.cu.lrclyrics service.subtitles.subdivx service.subtitles.subtis
+# Tema de pollo_media (Arctic Zephyr Mod), letras de canciones (CU LRC Lyrics) y Trakt (qué se ha visto, para saber qué
+# se puede borrar), con sus dependencias, del repositorio oficial de Kodi
+python3 -I "$DIR/instalar/repo.py" "$TMP/b/repo" skin.arctic.zephyr.mod script.cu.lrclyrics service.subtitles.subdivx service.subtitles.subtis script.trakt
 
 curl -sfL -m60 "https://api.github.com/repos/warwickh/plugin.audio.subsonic/tarball/$SUBSONIC_TAG" | tar xz -C "$TMP/sub"
 A="$TMP/b/addons"
