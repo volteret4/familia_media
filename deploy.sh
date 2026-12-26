@@ -26,7 +26,10 @@ sed -i 's/id="plugin.audio.subsonic" name="Subsonic"/id="plugin.audio.subsonic.m
 sed -i 's/xbmcaddon.Addon("plugin.audio.subsonic")/xbmcaddon.Addon()/' "$A"/plugin.audio.subsonic.mix/{main,service}.py
 curl -sfL -m60 -o "$TMP/es.zip" "https://mirrors.kodi.tv/addons/omega/resource.language.es_es/resource.language.es_es-$ES.zip"
 python3 -I -m zipfile -e "$TMP/es.zip" "$A"
-cp -r "$DIR/kodi/script.familia.voz" "$DIR/kodi/plugin.video.peticiones" "$A/"
+# «Pedir pelis y series» vive en el repo cine (github volteret4/cine), clonado al lado de este
+PETICIONES="$DIR/../cine/kodi/plugin.video.peticiones"
+[[ -d "$PETICIONES" ]] || { echo "Falta $PETICIONES: clona el repo cine al lado de familia_media"; exit 1; }
+cp -r "$DIR/kodi/script.familia.voz" "$PETICIONES" "$A/"
 rm -rf "$A"/*/.git* "$A"/*/__pycache__ "$TMP"/b/repo/*/__pycache__
 
 if [[ "$(cat /etc/hostname 2>/dev/null)" == doctrina ]]; then
